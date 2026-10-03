@@ -1,6 +1,6 @@
 # Wasla Roadmap — Foundation to Play Store
 
-**Last updated:** 2026-08-04
+**Last updated:** 2026-10-03
 
 ---
 
@@ -35,6 +35,17 @@ Spec: `docs/superpowers/specs/2026-08-04-wasla-design-overhaul-design.md`
 Plan: `docs/superpowers/plans/2026-08-04-wasla-design-overhaul.md`
 Built via 13 tasks (subagent-driven-development) + 1 final-review fix wave, 74 tests passing, pushed to origin/main.
 Explicitly deferred out of 1F: trust badges ("Vérifié", "Intervention rapide", "Disponible aujourd'hui"), WhatsApp/one-click-call buttons, payment method display (BaridiMob/CIB/cash), geolocation, ratings/reviews UI.
+**Manual browser verification still pending** — checklist at `docs/testing/2026-08-04-wasla-1f-manual-test-checklist.md` (in progress, run before starting 1G).
+
+### Plan 1G — Visual Redesign ("explosive" look) ⏳ NEXT (after 1F manual testing)
+Goal: make the app more vivid and enjoyable — stronger colours, more satisfying buttons, livelier animations — while staying trustworthy (open question: how far to move from 1F's "subtle, minimal" brief).
+Approach — design A/B testing before any app-wide rollout:
+1. Generate 2–3 design directions with the `ui-ux-pro-max` skills (palette, fonts, button style, motion level).
+2. Apply each direction to **one or two pilot screens only** (e.g. Home, then a second screen such as Search or the prestataire profile), so the variants can be compared side by side.
+3. Compare the variants and iterate until one direction is chosen.
+4. Save the winning direction as the app's design system (single source of truth), then roll it out to all screens with the usual spec → plan → build → manual-test cycle.
+Must land **before Phase 2**, so the new Phase 2 screens are built in the new style from the start.
+Prep notes: colours are already centralised in `src/index.css`; `Badge.jsx` and `Register.jsx` still hard-code a few colour values and should be moved to tokens.
 
 ---
 
