@@ -26,7 +26,12 @@ beforeEach(() => {
   mockUpdateUser.mockReset()
 })
 
+function openForm() {
+  fireEvent.click(screen.getByRole('button', { name: /changer le mot de passe/i }))
+}
+
 function fillAndSubmit({ current = 'OldPass1!', next = 'NewPass1!', confirm = 'NewPass1!' } = {}) {
+  openForm()
   fireEvent.change(screen.getByLabelText(/mot de passe actuel/i), { target: { value: current } })
   fireEvent.change(screen.getByLabelText(/^nouveau mot de passe$/i), { target: { value: next } })
   fireEvent.change(screen.getByLabelText(/confirmer le nouveau mot de passe/i), { target: { value: confirm } })
@@ -82,4 +87,36 @@ test('rules error message says the rules are above', async () => {
     expect(screen.getByText(/ci-dessus/i)).toBeInTheDocument()
   })
   expect(screen.queryByText(/ci-dessous/i)).toBeNull()
+})
+
+test('fields are hidden until the change-password button is clicked', () => {
+  render(<PasswordChangeForm userEmail="a@b.com" />, { wrapper: Wrapper })
+  expect(screen.queryByLabelText(/mot de passe actuel/i)).toBeNull()
+  const toggle = screen.getByRole('button', { name: /changer le mot de passe/i })
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  fireEvent.click(toggle)
+  expect(screen.getByLabelText(/mot de passe actuel/i)).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /annuler/i })).toBeInTheDocument()
+})
+
+test('cancel hides the fields and clears typed values', () => {
+  render(<PasswordChangeForm userEmail="a@b.com" />, { wrapper: Wrapper })
+  openForm()
+  fireEvent.change(screen.getByLabelText(/mot de passe actuel/i), { target: { value: 'secret' } })
+  fireEvent.click(screen.getByRole('button', { name: /annuler/i }))
+  expect(screen.queryByLabelText(/mot de passe actuel/i)).toBeNull()
+  openForm()
+  expect(screen.getByLabelText(/mot de passe actuel/i)).toHaveValue('')
+})
+
+test('form closes after successful update and keeps the success message', async () => {
+  mockSignIn.mockResolvedValue({ error: null })
+  mockUpdateUser.mockResolvedValue({ error: null })
+  render(<PasswordChangeForm userEmail="a@b.com" />, { wrapper: Wrapper })
+  fillAndSubmit()
+  await waitFor(() => {
+    expect(screen.getByText(/mis à jour/i)).toBeInTheDocument()
+  })
+  expect(screen.queryByLabelText(/mot de passe actuel/i)).toBeNull()
+  expect(screen.getByRole('button', { name: /changer le mot de passe/i })).toHaveAttribute('aria-expanded', 'false')
 })

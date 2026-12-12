@@ -18,6 +18,19 @@ export default function PasswordChangeForm({ userEmail }) {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [open, setOpen] = useState(false)
+
+  function resetFields() {
+    setCurrentPassword('')
+    setNewPassword('')
+    setConfirmPassword('')
+    setError('')
+  }
+
+  function handleCancel() {
+    resetFields()
+    setOpen(false)
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -50,15 +63,29 @@ export default function PasswordChangeForm({ userEmail }) {
         return
       }
       setSuccess(true)
-      setCurrentPassword('')
-      setNewPassword('')
-      setConfirmPassword('')
+      resetFields()
+      setOpen(false)
       setTimeout(() => setSuccess(false), 3000)
     } catch {
       setError(t('errors.generic'))
     } finally {
       setLoading(false)
     }
+  }
+
+  const successMessage = success && (
+    <p className="text-secondary text-sm font-medium">{t('account.password_updated')}</p>
+  )
+
+  if (!open) {
+    return (
+      <div className="space-y-3">
+        {successMessage}
+        <Button type="button" variant="secondary" aria-expanded={false} onClick={() => setOpen(true)}>
+          {t('account.change_password')}
+        </Button>
+      </div>
+    )
   }
 
   return (
@@ -112,16 +139,20 @@ export default function PasswordChangeForm({ userEmail }) {
       </div>
 
       {error && <p className="text-red-600 text-sm">{error}</p>}
-      {success && <p className="text-secondary text-sm font-medium">{t('account.password_updated')}</p>}
 
-      <Button
-        type="submit"
-        variant="secondary"
-        loading={loading}
-        disabled={!currentPassword || !newPassword || !confirmPassword}
-      >
-        {loading ? t('account.updating') : t('account.change_password')}
-      </Button>
+      <div className="space-y-2">
+        <Button
+          type="submit"
+          variant="secondary"
+          loading={loading}
+          disabled={!currentPassword || !newPassword || !confirmPassword}
+        >
+          {loading ? t('account.updating') : t('account.change_password')}
+        </Button>
+        <Button type="button" variant="secondary" onClick={handleCancel} disabled={loading}>
+          {t('account.cancel')}
+        </Button>
+      </div>
     </form>
   )
 }

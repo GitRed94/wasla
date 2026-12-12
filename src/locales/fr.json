@@ -177,6 +177,7 @@
     "new_password": "Nouveau mot de passe",
     "confirm_password": "Confirmer le nouveau mot de passe",
     "change_password": "Changer le mot de passe",
+    "cancel": "Annuler",
     "updating": "Mise à jour...",
     "password_updated": "Mot de passe mis à jour ✓",
     "password_rules_not_met": "Le mot de passe ne respecte pas les règles ci-dessus",

@@ -84,6 +84,7 @@ test('switches to the account tab and shows the password form', async () => {
   render(<MonProfilClient />, { wrapper: Wrapper })
   await waitFor(() => screen.getByRole('tab', { name: /mon compte/i }))
   fireEvent.click(screen.getByRole('tab', { name: /mon compte/i }))
+  fireEvent.click(screen.getByRole('button', { name: /changer le mot de passe/i }))
   expect(screen.getByLabelText(/mot de passe actuel/i)).toBeInTheDocument()
 })
 

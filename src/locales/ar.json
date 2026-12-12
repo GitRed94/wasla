@@ -177,6 +177,7 @@
     "new_password": "كلمة المرور الجديدة",
     "confirm_password": "تأكيد كلمة المرور الجديدة",
     "change_password": "تغيير كلمة المرور",
+    "cancel": "إلغاء",
     "updating": "جارٍ التحديث...",
     "password_updated": "تم تحديث كلمة المرور ✓",
     "password_rules_not_met": "كلمة المرور لا تستوفي الشروط أعلاه",
