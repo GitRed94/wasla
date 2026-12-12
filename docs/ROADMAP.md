@@ -35,9 +35,18 @@ Spec: `docs/superpowers/specs/2026-08-04-wasla-design-overhaul-design.md`
 Plan: `docs/superpowers/plans/2026-08-04-wasla-design-overhaul.md`
 Built via 13 tasks (subagent-driven-development) + 1 final-review fix wave, 74 tests passing, pushed to origin/main.
 Explicitly deferred out of 1F: trust badges ("Vérifié", "Intervention rapide", "Disponible aujourd'hui"), WhatsApp/one-click-call buttons, payment method display (BaridiMob/CIB/cash), geolocation, ratings/reviews UI.
-**Manual browser verification still pending** — checklist at `docs/testing/2026-08-04-wasla-1f-manual-test-checklist.md` (in progress, run before starting 1G).
+Manual browser verification done 2026-12-05 (checklist at `docs/testing/2026-08-04-wasla-1f-manual-test-checklist.md`, 26 cases); the findings were fixed in Plan 1F.1 below.
 
-### Plan 1G — Visual Redesign ("explosive" look) ⏳ NEXT (after 1F manual testing)
+### Plan 1F.1 — Post-test fixes ✅ DONE (2026-12-12)
+Fixes from the 1F manual test run: login and register show visible validation and server-unavailable errors (no more silent native bubbles); sign-out icon in the mobile header; password form collapsed behind a "Changer le mot de passe" button; "ci-dessous" → "ci-dessus"; `100vh` → `dvh` (Conversation, App, Login, Register); a prestataire's wilaya, commune and years of experience are locked after first save (DB trigger `lock_prestataire_location`, migration 015, plus read-only UI).
+Plan: `docs/superpowers/plans/2026-12-05-wasla-1f1-post-test-fixes.md`
+Open follow-ups:
+- **Admin workflow** to change a prestataire's wilaya / commune / experience (requests table + admin screen). Until then an admin edits the row in the Supabase dashboard.
+- **Firefox mobile URL-bar symptom on the profile and dashboard pages** is not reproduced in Chromium (BottomNav 55px, wrapper padding 64px, last button 41px clear). Needs a check on the user's real phone; likely cause is the browser toolbar vs the fixed BottomNav, not `min-height`.
+- Finding #7 (error when sending a message) not reproduced; most likely Supabase free-tier auto-pause waking the database. Re-check if it recurs on a warm project.
+- Minor: Login `authErrorKey` maps status 0 (network error) to "auth_failed"; some Arabic strings on /register are still French; an error already on screen is not re-translated on language switch.
+
+### Plan 1G — Visual Redesign ("explosive" look) ⏳ NEXT
 Goal: make the app more vivid and enjoyable — stronger colours, more satisfying buttons, livelier animations — while staying trustworthy (open question: how far to move from 1F's "subtle, minimal" brief).
 Approach — design A/B testing before any app-wide rollout:
 1. Generate 2–3 design directions with the `ui-ux-pro-max` skills (palette, fonts, button style, motion level).
