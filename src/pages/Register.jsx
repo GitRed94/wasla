@@ -5,6 +5,7 @@ import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { CATEGORIES, INCOMPATIBLE_PAIRS } from '../data/categories'
 import { WILAYAS } from '../data/wilayas'
+import { EMAIL_REGEX } from '../data/validation'
 import SelectField from '../components/ui/SelectField'
 import Button from '../components/ui/Button'
 
@@ -82,6 +83,9 @@ export default function Register() {
     if (error.status === 429 || msg.includes('rate limit') || msg.includes('security purposes')) {
       return 'Trop de tentatives. Réessayez dans quelques minutes.'
     }
+    if (!error.status || error.status >= 500) {
+      return t('errors.server_unavailable')
+    }
     return t('errors.auth_failed')
   }
 
@@ -98,6 +102,9 @@ export default function Register() {
   async function handleEmailRegister(e) {
     e.preventDefault()
     if (!role) { setRoleError(true); setError(''); return }
+    if (!email.trim()) { setError(t('errors.required')); return }
+    if (!EMAIL_REGEX.test(email.trim())) { setError(t('errors.invalid_email')); return }
+    if (!password) { setError(t('errors.required')); return }
     if (!passwordValid(password)) {
       setError('Le mot de passe ne respecte pas tous les critères de sécurité.')
       return
@@ -148,6 +155,7 @@ export default function Register() {
 
   async function handleVerifyOtp(e) {
     e.preventDefault()
+    if (!otp.trim()) { setError(t('errors.required')); return }
     setError('')
     setLoading(true)
     try {
@@ -243,7 +251,7 @@ export default function Register() {
 
           {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
 
-          <form onSubmit={handleStep2PrestaSubmit} className="space-y-4">
+          <form noValidate onSubmit={handleStep2PrestaSubmit} className="space-y-4">
             <div>
               <label htmlFor="s2-display-name" className="block text-sm font-medium text-gray-700 mb-1">
                 {t('register_step2.display_name')} *
@@ -253,7 +261,6 @@ export default function Register() {
                 type="text"
                 value={displayName}
                 onChange={e => setDisplayName(e.target.value)}
-                required
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
@@ -280,7 +287,6 @@ export default function Register() {
                 type="text"
                 value={commune}
                 onChange={e => setCommune(e.target.value)}
-                required
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
@@ -369,7 +375,7 @@ export default function Register() {
 
           {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
 
-          <form onSubmit={handleStep2ClientSubmit} className="space-y-4">
+          <form noValidate onSubmit={handleStep2ClientSubmit} className="space-y-4">
             <div>
               <label htmlFor="s2-first-name" className="block text-sm font-medium text-gray-700 mb-1">
                 {t('register_step2.first_name')} *
@@ -379,7 +385,6 @@ export default function Register() {
                 type="text"
                 value={firstName}
                 onChange={e => setFirstName(e.target.value)}
-                required
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
@@ -393,7 +398,6 @@ export default function Register() {
                 type="text"
                 value={lastName}
                 onChange={e => setLastName(e.target.value)}
-                required
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
@@ -488,7 +492,7 @@ export default function Register() {
         {success && <p className="text-green-600 text-sm mb-4 font-medium">{success}</p>}
 
         {tab === 'email' && (
-          <form onSubmit={handleEmailRegister} className="space-y-4">
+          <form noValidate onSubmit={handleEmailRegister} className="space-y-4">
             <div>
               <label htmlFor="reg-email" className="block text-sm font-medium text-gray-700 mb-1">
                 {t('auth.email')}
@@ -498,7 +502,6 @@ export default function Register() {
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                required
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
@@ -511,7 +514,6 @@ export default function Register() {
                 type="password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                required
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
               <div className="mt-2 space-y-1">
@@ -536,7 +538,7 @@ export default function Register() {
         )}
 
         {tab === 'phone' && !otpSent && (
-          <form onSubmit={handleSendOtp} className="space-y-4">
+          <form noValidate onSubmit={handleSendOtp} className="space-y-4">
             <div>
               <label htmlFor="reg-phone" className="block text-sm font-medium text-gray-700 mb-1">
                 {t('auth.phone')}
@@ -547,7 +549,6 @@ export default function Register() {
                 placeholder="+213612345678"
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
-                required
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
@@ -558,7 +559,7 @@ export default function Register() {
         )}
 
         {tab === 'phone' && otpSent && (
-          <form onSubmit={handleVerifyOtp} className="space-y-4">
+          <form noValidate onSubmit={handleVerifyOtp} className="space-y-4">
             <p className="text-sm text-gray-600">{t('auth.otp_sent')}</p>
             <div>
               <label htmlFor="reg-otp" className="block text-sm font-medium text-gray-700 mb-1">
@@ -569,7 +570,6 @@ export default function Register() {
                 type="text"
                 value={otp}
                 onChange={e => setOtp(e.target.value)}
-                required
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>

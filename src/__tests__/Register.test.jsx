@@ -105,3 +105,45 @@ test('skip button in step 2 navigates without saving', async () => {
   expect(mockNavigate).toHaveBeenCalledWith('/')
   expect(mockUpdate).not.toHaveBeenCalled()
 })
+
+async function pickRole() {
+  fireEvent.click(screen.getByText(/client — je cherche/i).closest('label'))
+}
+
+test('email register: empty email shows required error', async () => {
+  render(<Register />, { wrapper: Wrapper })
+  await pickRole()
+  fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+  expect(await screen.findByText('Ce champ est requis')).toBeInTheDocument()
+})
+
+test('email register: email without @ shows invalid email error', async () => {
+  render(<Register />, { wrapper: Wrapper })
+  await pickRole()
+  fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'abc' } })
+  fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+  expect(await screen.findByText('Email invalide')).toBeInTheDocument()
+})
+
+test('email register: empty password shows an error and does not call supabase', async () => {
+  const { supabase } = await import('../supabaseClient')
+  supabase.auth.signUp.mockClear()
+  render(<Register />, { wrapper: Wrapper })
+  await pickRole()
+  fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'a@b.co' } })
+  fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+  expect(await screen.findByText('Ce champ est requis')).toBeInTheDocument()
+  expect(supabase.auth.signUp).not.toHaveBeenCalled()
+})
+
+test('otp step: empty code shows required error', async () => {
+  render(<Register />, { wrapper: Wrapper })
+  await pickRole()
+  fireEvent.click(screen.getByRole('button', { name: 'Téléphone' }))
+  fireEvent.change(screen.getByLabelText('Téléphone'), { target: { value: '+213612345678' } })
+  fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+  const otpInput = await screen.findByLabelText(/code/i)
+  expect(otpInput).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: /vérifier/i }))
+  expect(await screen.findByText('Ce champ est requis')).toBeInTheDocument()
+})
