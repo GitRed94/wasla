@@ -76,9 +76,21 @@ export default function Navbar() {
         </div>
       </nav>
 
-      <div className="sm:hidden flex items-center justify-between px-4 py-3 bg-surface border-b border-gray-200">
+      <div data-testid="mobile-header" className="sm:hidden flex items-center justify-between px-4 py-3 bg-surface border-b border-gray-200">
         <Link to="/" className="text-lg font-bold text-primary">{t('app_name')}</Link>
-        <LanguageSwitcher />
+        <div className="flex items-center gap-2">
+          {user && (
+            <button
+              onClick={handleSignOut}
+              disabled={signingOut}
+              aria-label={t('nav.logout')}
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-500 hover:text-red-600 disabled:opacity-50"
+            >
+              <LogOut size={20} />
+            </button>
+          )}
+          <LanguageSwitcher />
+        </div>
       </div>
 
       <BottomNav />
