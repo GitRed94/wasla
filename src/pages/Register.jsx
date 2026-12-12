@@ -244,7 +244,7 @@ export default function Register() {
   if (step === 2 && role === 'prestataire') {
     if (!userId) return null
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface-muted px-4 py-8">
+      <div className="min-h-dvh flex items-center justify-center bg-surface-muted px-4 py-8">
         <div className="w-full max-w-md bg-white rounded-xl shadow-sm p-8">
           <h1 className="text-xl font-bold text-gray-900 mb-1">{t('register_step2.title_presta')}</h1>
           <p className="text-sm text-gray-500 mb-6">{t('register_step2.subtitle_presta')}</p>
@@ -368,7 +368,7 @@ export default function Register() {
   if (step === 2 && role === 'client') {
     if (!userId) return null
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface-muted px-4 py-8">
+      <div className="min-h-dvh flex items-center justify-center bg-surface-muted px-4 py-8">
         <div className="w-full max-w-sm bg-white rounded-xl shadow-sm p-8">
           <h1 className="text-xl font-bold text-gray-900 mb-1">{t('register_step2.title_client')}</h1>
           <p className="text-sm text-gray-500 mb-6">{t('register_step2.subtitle_client')}</p>
@@ -445,7 +445,7 @@ export default function Register() {
 
   // ── Step 1: Auth form (unchanged layout) ──────────────────────
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-muted px-4">
+    <div className="min-h-dvh flex items-center justify-center bg-surface-muted px-4">
       <div className="w-full max-w-sm bg-white rounded-xl shadow-sm p-8">
         <h1 className="text-2xl font-bold text-gray-900 mb-6">{t('auth.register_title')}</h1>
 

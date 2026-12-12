@@ -99,3 +99,11 @@ test('sending a message calls supabase insert', async () => {
     )
   })
 })
+
+test('conversation container uses dynamic viewport height', async () => {
+  render(<Conversation />, { wrapper: Wrapper })
+  await waitFor(() => expect(screen.getByRole('main')).toBeInTheDocument())
+  const cls = screen.getByRole('main').className
+  expect(cls).toContain('100dvh')
+  expect(cls).not.toContain('100vh')
+})
