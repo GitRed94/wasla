@@ -154,3 +154,65 @@ test('switches to the portfolio tab and shows the upload control', async () => {
   fireEvent.click(screen.getByRole('tab', { name: /photos de réalisations/i }))
   expect(screen.getByText(/ajouter une photo/i)).toBeInTheDocument()
 })
+
+const lockedRow = {
+  display_name: 'Ali',
+  bio: 'hello',
+  wilaya: 'Alger',
+  commune: 'Bab El Oued',
+  years_experience: 5,
+  categories: ['plombier'],
+  primary_category: 'plombier',
+  is_visible: true,
+}
+
+test('existing profile shows wilaya, commune and years of experience as read-only', async () => {
+  mockSingle.mockResolvedValue({ data: lockedRow, error: null })
+  render(<MonProfil />, { wrapper: Wrapper })
+  await waitFor(() => screen.getByLabelText(/nom affiché/i))
+  expect(screen.queryByLabelText(/commune/i)).not.toBeInTheDocument()
+  expect(screen.queryByLabelText(/expérience/i)).not.toBeInTheDocument()
+  expect(screen.queryByText(/toutes les wilayas/i)).not.toBeInTheDocument()
+  expect(screen.getByText('Alger')).toBeInTheDocument()
+  expect(screen.getByText('Bab El Oued')).toBeInTheDocument()
+  expect(screen.getByText(/contactez le support wasla/i)).toBeInTheDocument()
+})
+
+test('new profile without wilaya still lets the user choose them', async () => {
+  render(<MonProfil />, { wrapper: Wrapper })
+  await waitFor(() => screen.getByLabelText(/nom affiché/i))
+  expect(screen.getByLabelText(/commune/i)).toBeInTheDocument()
+  expect(screen.getByText(/toutes les wilayas/i)).toBeInTheDocument()
+  expect(screen.queryByText(/contactez le support wasla/i)).not.toBeInTheDocument()
+})
+
+test('saving a locked profile still upserts the other fields', async () => {
+  mockSingle.mockResolvedValue({ data: lockedRow, error: null })
+  render(<MonProfil />, { wrapper: Wrapper })
+  await waitFor(() => screen.getByLabelText(/nom affiché/i))
+  fireEvent.change(screen.getByLabelText(/description/i), { target: { value: 'new bio' } })
+  fireEvent.click(screen.getByRole('button', { name: /enregistrer|sauvegarder/i }))
+  await waitFor(() => expect(mockUpsert).toHaveBeenCalled())
+  const payload = mockUpsert.mock.calls[0][0]
+  expect(payload.wilaya).toBe('Alger')
+  expect(payload.commune).toBe('Bab El Oued')
+  expect(payload.years_experience).toBe(5)
+  expect(payload.bio).toBe('new bio')
+})
+
+test('years of experience stays editable when the loaded value is null', async () => {
+  mockSingle.mockResolvedValue({ data: { ...lockedRow, years_experience: null }, error: null })
+  render(<MonProfil />, { wrapper: Wrapper })
+  await waitFor(() => screen.getByLabelText(/nom affiché/i))
+  expect(screen.getByLabelText(/expérience/i)).toBeInTheDocument()
+})
+
+test('shows the locked hint when the server rejects with location_locked', async () => {
+  mockSingle.mockResolvedValue({ data: lockedRow, error: null })
+  mockUpsert.mockResolvedValueOnce({ error: { message: 'location_locked' } })
+  render(<MonProfil />, { wrapper: Wrapper })
+  await waitFor(() => screen.getByLabelText(/nom affiché/i))
+  fireEvent.click(screen.getByRole('button', { name: /enregistrer|sauvegarder/i }))
+  await waitFor(() => expect(mockUpsert).toHaveBeenCalled())
+  expect((await screen.findAllByText(/contactez le support wasla/i)).length).toBeGreaterThan(1)
+})

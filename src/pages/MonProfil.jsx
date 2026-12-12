@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
@@ -27,6 +28,8 @@ export default function MonProfil() {
 
   const [fetching, setFetching] = useState(true)
   const [categoriesLocked, setCategoriesLocked] = useState(false)
+  const [fieldsLocked, setFieldsLocked] = useState(false)
+  const [yearsLocked, setYearsLocked] = useState(false)
   const [activeTab, setActiveTab] = useState('profile')
 
   // Profile fields
@@ -79,6 +82,8 @@ export default function MonProfil() {
         const sec = (d.categories ?? []).filter(k => k !== d.primary_category)
         setSecondaryCategories(sec)
         if (d.categories?.length > 0) setCategoriesLocked(true)
+        if (d.wilaya && d.commune) setFieldsLocked(true)
+        if (d.years_experience != null) setYearsLocked(true)
       } else {
         isNewProfileRef.current = true
       }
@@ -99,7 +104,7 @@ export default function MonProfil() {
 
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!displayName.trim() || !wilaya || !commune.trim() || !primaryCategory) {
+    if (!displayName.trim() || (!fieldsLocked && (!wilaya || !commune.trim())) || !primaryCategory) {
       setError('Les champs marqués * sont obligatoires')
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return
@@ -122,7 +127,7 @@ export default function MonProfil() {
         display_name: displayName.trim(),
         bio: bio.trim() || null,
         wilaya,
-        commune: commune.trim(),
+        commune: fieldsLocked ? commune : commune.trim(),
         years_experience: yearsExp ? parseInt(yearsExp, 10) : null,
         primary_category: primaryCategory,
         categories,
@@ -130,9 +135,11 @@ export default function MonProfil() {
       })
     setLoading(false)
     if (upsertError) {
-      setError(t('errors.generic'))
+      setError(upsertError.message?.includes('location_locked') ? t('profile_setup.location_locked') : t('errors.generic'))
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } else {
+      if (wilaya && commune.trim()) setFieldsLocked(true)
+      if (yearsExp) setYearsLocked(true)
       setCategoriesLocked(true)
       setSuccess(true)
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -239,6 +246,25 @@ export default function MonProfil() {
               />
             </div>
 
+            {fieldsLocked ? (
+              <>
+            <div>
+              <p className="block text-sm font-medium text-gray-700 mb-1">{t('profile_setup.wilaya')}</p>
+              <p className="flex items-center gap-2 text-sm text-gray-700 bg-surface-muted border border-gray-200 rounded-lg px-3 py-2">
+                <Lock size={14} className="text-gray-400 shrink-0" aria-hidden="true" />
+                <span>{wilaya}</span>
+              </p>
+            </div>
+            <div>
+              <p className="block text-sm font-medium text-gray-700 mb-1">{t('profile_setup.commune')}</p>
+              <p className="flex items-center gap-2 text-sm text-gray-700 bg-surface-muted border border-gray-200 rounded-lg px-3 py-2">
+                <Lock size={14} className="text-gray-400 shrink-0" aria-hidden="true" />
+                <span>{commune}</span>
+              </p>
+            </div>
+              </>
+            ) : (
+              <>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">{t('profile_setup.wilaya')} *</label>
               <SelectField value={wilaya} onChange={setWilaya} placeholder={t('search.all_wilayas')} options={wilayaOptions} className="w-full" />
@@ -257,6 +283,18 @@ export default function MonProfil() {
               />
             </div>
 
+              </>
+            )}
+
+            {yearsLocked ? (
+            <div>
+              <p className="block text-sm font-medium text-gray-700 mb-1">{t('profile_setup.years_exp')}</p>
+              <p className="flex items-center gap-2 text-sm text-gray-700 bg-surface-muted border border-gray-200 rounded-lg px-3 py-2">
+                <Lock size={14} className="text-gray-400 shrink-0" aria-hidden="true" />
+                <span>{yearsExp}</span>
+              </p>
+            </div>
+            ) : (
             <div>
               <label htmlFor="years-exp" className="block text-sm font-medium text-gray-700 mb-1">
                 {t('profile_setup.years_exp')}
@@ -274,6 +312,11 @@ export default function MonProfil() {
                 className="w-full border border-gray-300 bg-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
+            )}
+
+            {(fieldsLocked || yearsLocked) && (
+              <p className="text-xs text-gray-400 -mt-3">{t('profile_setup.location_locked')}</p>
+            )}
 
             {categoriesLocked ? (
               <div>
