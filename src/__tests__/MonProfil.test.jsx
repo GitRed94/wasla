@@ -216,3 +216,25 @@ test('shows the locked hint when the server rejects with location_locked', async
   await waitFor(() => expect(mockUpsert).toHaveBeenCalled())
   expect((await screen.findAllByText(/contactez le support wasla/i)).length).toBeGreaterThan(1)
 })
+
+test('second save in the same session sends the trimmed commune', async () => {
+  render(<MonProfil />, { wrapper: Wrapper })
+  await waitFor(() => screen.getByLabelText(/nom affiché/i))
+  fireEvent.change(screen.getByLabelText(/nom affiché/i), { target: { value: 'Ali' } })
+  fireEvent.change(screen.getByLabelText(/commune/i), { target: { value: 'Bab El Oued ' } })
+  fireEvent.click(screen.getByText(/toutes les wilayas/i).closest('button'))
+  await waitFor(() => screen.getAllByRole('option'))
+  fireEvent.click(screen.getAllByRole('option')[1])
+  fireEvent.click(screen.getByText(/toutes les catégories/i).closest('button'))
+  await waitFor(() => screen.getAllByRole('option'))
+  fireEvent.click(screen.getAllByRole('option')[1])
+
+  fireEvent.click(screen.getByRole('button', { name: /enregistrer|sauvegarder/i }))
+  await waitFor(() => expect(mockUpsert).toHaveBeenCalledTimes(1))
+  expect(mockUpsert.mock.calls[0][0].commune).toBe('Bab El Oued')
+  await screen.findByText(/changements sauvegardés/i)
+
+  fireEvent.click(screen.getByRole('button', { name: /enregistrer|sauvegarder/i }))
+  await waitFor(() => expect(mockUpsert).toHaveBeenCalledTimes(2))
+  expect(mockUpsert.mock.calls[1][0].commune).toBe('Bab El Oued')
+})

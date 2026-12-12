@@ -138,7 +138,10 @@ export default function MonProfil() {
       setError(upsertError.message?.includes('location_locked') ? t('profile_setup.location_locked') : t('errors.generic'))
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } else {
-      if (wilaya && commune.trim()) setFieldsLocked(true)
+      if (wilaya && commune.trim()) {
+        setCommune(commune.trim())
+        setFieldsLocked(true)
+      }
       if (yearsExp) setYearsLocked(true)
       setCategoriesLocked(true)
       setSuccess(true)
