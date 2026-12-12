@@ -34,7 +34,8 @@
     "invalid_phone": "Invalid number (e.g. +213612345678)",
     "password_too_short": "Password must be at least 8 characters",
     "auth_failed": "Login failed. Check your credentials.",
-    "generic": "Something went wrong"
+    "generic": "Something went wrong",
+    "server_unavailable": "The service is temporarily unavailable. Please try again in a minute."
   },
   "home": {
     "greeting": "Hello 👋",

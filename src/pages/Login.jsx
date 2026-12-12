@@ -4,8 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import Button from '../components/ui/Button'
+import { EMAIL_REGEX } from '../data/validation'
 
 const PHONE_REGEX = /^\+\d{7,15}$/
+
+function authErrorKey(error) {
+  return error.status === undefined || error.status >= 500
+    ? 'errors.server_unavailable'
+    : 'errors.auth_failed'
+}
 
 export default function Login() {
   const { t } = useTranslation()
@@ -20,6 +27,7 @@ export default function Login() {
   const [otp, setOtp] = useState('')
   const [otpSent, setOtpSent] = useState(false)
   const [error, setError] = useState('')
+  const [errorField, setErrorField] = useState('')
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
@@ -29,13 +37,18 @@ export default function Login() {
   async function handleEmailLogin(e) {
     e.preventDefault()
     setError('')
+    setErrorField('')
+    const cleanEmail = email.trim()
+    if (!cleanEmail) { setError(t('errors.required')); setErrorField('email'); return }
+    if (!EMAIL_REGEX.test(cleanEmail)) { setError(t('errors.invalid_email')); setErrorField('email'); return }
+    if (!password) { setError(t('errors.required')); setErrorField('password'); return }
     setLoading(true)
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) setError(t('errors.auth_failed'))
+      const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password })
+      if (error) setError(t(authErrorKey(error)))
       else navigate(redirect)
     } catch {
-      setError(t('errors.generic'))
+      setError(t('errors.server_unavailable'))
     } finally {
       setLoading(false)
     }
@@ -43,15 +56,17 @@ export default function Login() {
 
   async function handleSendOtp(e) {
     e.preventDefault()
-    if (!PHONE_REGEX.test(phone)) { setError(t('errors.invalid_phone')); return }
     setError('')
+    setErrorField('')
+    if (!phone.trim()) { setError(t('errors.required')); setErrorField('phone'); return }
+    if (!PHONE_REGEX.test(phone)) { setError(t('errors.invalid_phone')); setErrorField('phone'); return }
     setLoading(true)
     try {
       const { error } = await supabase.auth.signInWithOtp({ phone })
-      if (error) setError(t('errors.auth_failed'))
+      if (error) setError(t(authErrorKey(error)))
       else setOtpSent(true)
     } catch {
-      setError(t('errors.generic'))
+      setError(t('errors.server_unavailable'))
     } finally {
       setLoading(false)
     }
@@ -60,13 +75,15 @@ export default function Login() {
   async function handleVerifyOtp(e) {
     e.preventDefault()
     setError('')
+    setErrorField('')
+    if (!otp.trim()) { setError(t('errors.required')); setErrorField('otp'); return }
     setLoading(true)
     try {
       const { error } = await supabase.auth.verifyOtp({ phone, token: otp, type: 'sms' })
-      if (error) setError(t('errors.auth_failed'))
+      if (error) setError(t(authErrorKey(error)))
       else navigate(redirect)
     } catch {
-      setError(t('errors.generic'))
+      setError(t('errors.server_unavailable'))
     } finally {
       setLoading(false)
     }
@@ -95,7 +112,7 @@ export default function Login() {
         {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
 
         {tab === 'email' && (
-          <form onSubmit={handleEmailLogin} className="space-y-4">
+          <form noValidate onSubmit={handleEmailLogin} className="space-y-4">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
                 {t('auth.email')}
@@ -105,7 +122,7 @@ export default function Login() {
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                required
+                aria-invalid={errorField === 'email'}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
@@ -118,7 +135,7 @@ export default function Login() {
                 type="password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                required
+                aria-invalid={errorField === 'password'}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
@@ -129,7 +146,7 @@ export default function Login() {
         )}
 
         {tab === 'phone' && !otpSent && (
-          <form onSubmit={handleSendOtp} className="space-y-4">
+          <form noValidate onSubmit={handleSendOtp} className="space-y-4">
             <div>
               <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
                 {t('auth.phone')}
@@ -140,7 +157,7 @@ export default function Login() {
                 placeholder="+213612345678"
                 value={phone}
                 onChange={e => setPhone(e.target.value)}
-                required
+                aria-invalid={errorField === 'phone'}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
@@ -151,7 +168,7 @@ export default function Login() {
         )}
 
         {tab === 'phone' && otpSent && (
-          <form onSubmit={handleVerifyOtp} className="space-y-4">
+          <form noValidate onSubmit={handleVerifyOtp} className="space-y-4">
             <p className="text-sm text-gray-600">{t('auth.otp_sent')}</p>
             <div>
               <label htmlFor="otp" className="block text-sm font-medium text-gray-700 mb-1">
@@ -162,7 +179,7 @@ export default function Login() {
                 type="text"
                 value={otp}
                 onChange={e => setOtp(e.target.value)}
-                required
+                aria-invalid={errorField === 'otp'}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
