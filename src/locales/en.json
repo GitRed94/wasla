@@ -178,7 +178,7 @@
     "change_password": "Change password",
     "updating": "Updating...",
     "password_updated": "Password updated ✓",
-    "password_rules_not_met": "Password doesn't meet the rules below",
+    "password_rules_not_met": "Password doesn't meet the rules above",
     "password_mismatch": "The two passwords don't match",
     "current_password_wrong": "Current password is incorrect",
     "rule_min_length": "At least 8 characters",

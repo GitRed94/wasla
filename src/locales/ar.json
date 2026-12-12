@@ -178,7 +178,7 @@
     "change_password": "تغيير كلمة المرور",
     "updating": "جارٍ التحديث...",
     "password_updated": "تم تحديث كلمة المرور ✓",
-    "password_rules_not_met": "كلمة المرور لا تستوفي الشروط أدناه",
+    "password_rules_not_met": "كلمة المرور لا تستوفي الشروط أعلاه",
     "password_mismatch": "كلمتا المرور غير متطابقتين",
     "current_password_wrong": "كلمة المرور الحالية غير صحيحة",
     "rule_min_length": "8 أحرف على الأقل",

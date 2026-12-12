@@ -74,3 +74,12 @@ test('shows a generic error and stops loading when signInWithPassword rejects', 
   expect(mockUpdateUser).not.toHaveBeenCalled()
   expect(screen.getByRole('button', { name: /changer le mot de passe/i })).not.toBeDisabled()
 })
+
+test('rules error message says the rules are above', async () => {
+  render(<PasswordChangeForm userEmail="a@b.com" />, { wrapper: Wrapper })
+  fillAndSubmit({ next: 'abc', confirm: 'abc' })
+  await waitFor(() => {
+    expect(screen.getByText(/ci-dessus/i)).toBeInTheDocument()
+  })
+  expect(screen.queryByText(/ci-dessous/i)).toBeNull()
+})
