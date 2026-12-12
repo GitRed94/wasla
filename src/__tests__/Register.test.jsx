@@ -147,3 +147,14 @@ test('otp step: empty code shows required error', async () => {
   fireEvent.click(screen.getByRole('button', { name: /vérifier/i }))
   expect(await screen.findByText('Ce champ est requis')).toBeInTheDocument()
 })
+
+test('email register: server 500 shows server unavailable message', async () => {
+  const { supabase } = await import('../supabaseClient')
+  supabase.auth.signUp.mockResolvedValueOnce({ data: null, error: { status: 500 } })
+  render(<Register />, { wrapper: Wrapper })
+  await pickRole()
+  fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'test@test.com' } })
+  fireEvent.change(screen.getByLabelText(/mot de passe/i), { target: { value: 'Test1234!' } })
+  fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+  expect(await screen.findByText(i18n.t('errors.server_unavailable'))).toBeInTheDocument()
+})

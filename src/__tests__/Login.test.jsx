@@ -4,6 +4,7 @@ import { I18nextProvider } from 'react-i18next'
 import { vi } from 'vitest'
 import i18n from '../i18n'
 import Login from '../pages/Login'
+import { supabase } from '../supabaseClient'
 
 const mockNavigate = vi.fn()
 vi.mock('react-router-dom', async (importOriginal) => {
@@ -49,7 +50,6 @@ test('shows email and password fields by default', () => {
   expect(screen.getByLabelText(/mot de passe|password/i)).toBeInTheDocument()
 })
 
-import { supabase } from '../supabaseClient'
 
 function setup() {
   supabase.auth.signInWithPassword.mockClear()
@@ -139,4 +139,14 @@ test('phone tab: empty otp shows required error', async () => {
   submit()
   expect(await screen.findByText(i18n.t('errors.required'))).toBeInTheDocument()
   expect(supabase.auth.verifyOtp).not.toHaveBeenCalled()
+})
+
+test('network failure returned as status 0 shows server unavailable message', async () => {
+  setup()
+  supabase.auth.signInWithPassword.mockResolvedValueOnce({ error: { status: 0 } })
+  typeInto(/email/i, 'a@b.co')
+  typeInto(/mot de passe|password/i, 'secret123')
+  submit()
+  expect(await screen.findByText(i18n.t('errors.server_unavailable'))).toBeInTheDocument()
+  expect(screen.queryByText(i18n.t('errors.auth_failed'))).not.toBeInTheDocument()
 })

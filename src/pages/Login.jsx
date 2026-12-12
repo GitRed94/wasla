@@ -9,7 +9,7 @@ import { EMAIL_REGEX } from '../data/validation'
 const PHONE_REGEX = /^\+\d{7,15}$/
 
 function authErrorKey(error) {
-  return error.status === undefined || error.status >= 500
+  return !error.status || error.status >= 500
     ? 'errors.server_unavailable'
     : 'errors.auth_failed'
 }
