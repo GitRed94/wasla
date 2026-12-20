@@ -51,7 +51,7 @@ On /login and /register every invalid field now gets a red border, `aria-invalid
 Plan: `docs/superpowers/plans/2026-12-20-wasla-1f2-field-validation-ux.md`
 
 ### Plan 1F.3 — Live unread badge + stale banner fix ✅ DONE (2026-12-20)
-A live red unread-messages badge (`role="status"`, "9+" above 9, hidden at 0) now sits on the prestataire's "Tableau de bord" nav item and the client's "Messages" nav item, in both the mobile bottom bar and the desktop navbar, updated in realtime without reload. Migration 016 lets the recipient mark messages read; opening a conversation marks incoming messages as read and clears the badge. On /login and /register the server/auth error banner is now cleared when switching between the email and phone tabs. Verified in a real browser: `docs/testing/2026-12-20-1f3-browser-verification-report.md`.
+A live red unread-messages badge (screen-reader label with the real count, "9+" above 9, hidden at 0) now sits on the prestataire's "Tableau de bord" nav item and the client's "Messages" nav item, in both the mobile bottom bar and the desktop navbar, updated in realtime without reload. Migration 016 lets the recipient mark messages read; opening a conversation marks incoming messages as read and clears the badge. On /login and /register the server/auth error banner is now cleared when switching between the email and phone tabs. Verified in a real browser: `docs/testing/2026-12-20-1f3-browser-verification-report.md`.
 Plan: `docs/superpowers/plans/2026-12-20-wasla-1f3-unread-badge-and-banner.md`
 Follow-ups:
 - Unread indicator per conversation in the Messages and Dashboard lists.
