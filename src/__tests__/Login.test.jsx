@@ -229,3 +229,25 @@ test('network failure returned as status 0 shows server unavailable message', as
   expect(await screen.findByText(i18n.t('errors.server_unavailable'))).toBeInTheDocument()
   expect(screen.queryByText(i18n.t('errors.auth_failed'))).not.toBeInTheDocument()
 })
+
+test('switching from email to phone tab clears the auth_failed banner', async () => {
+  setup()
+  supabase.auth.signInWithPassword.mockResolvedValueOnce({ error: { status: 400 } })
+  typeInto(/email/i, 'a@b.co')
+  typeInto(pwdLabel, 'secret123')
+  submit()
+  expect(await screen.findByText(i18n.t('errors.auth_failed'))).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: i18n.t('auth.phone') }))
+  expect(screen.queryByText(i18n.t('errors.auth_failed'))).not.toBeInTheDocument()
+})
+
+test('switching from phone to email tab clears the server_unavailable banner', async () => {
+  setup()
+  supabase.auth.signInWithOtp.mockRejectedValueOnce({ status: 500 })
+  fireEvent.click(screen.getByRole('button', { name: i18n.t('auth.phone') }))
+  typeInto(i18n.t('auth.phone'), '+213612345678')
+  submit()
+  expect(await screen.findByText(i18n.t('errors.server_unavailable'))).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: i18n.t('auth.email') }))
+  expect(screen.queryByText(i18n.t('errors.server_unavailable'))).not.toBeInTheDocument()
+})

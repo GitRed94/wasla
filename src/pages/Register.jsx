@@ -508,7 +508,7 @@ export default function Register() {
                 name="role"
                 value={r}
                 checked={role === r}
-                onChange={() => { setRole(r); setRoleError(false); resetErrors() }}
+                onChange={() => { setRole(r); setRoleError(false); setError(''); setSuccess(''); resetErrors() }}
                 className="accent-primary"
               />
               <span className="text-sm">{t(`auth.role_${r}`)}</span>
@@ -518,13 +518,13 @@ export default function Register() {
 
         <div className="flex rounded-lg overflow-hidden border border-gray-200 mb-6">
           <button
-            onClick={() => { setTab('email'); resetErrors() }}
+            onClick={() => { setTab('email'); setError(''); resetErrors() }}
             className={`flex-1 py-2 text-sm font-medium transition-colors ${tab === 'email' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-50'}`}
           >
             {t('auth.email')}
           </button>
           <button
-            onClick={() => { setTab('phone'); resetErrors() }}
+            onClick={() => { setTab('phone'); setError(''); resetErrors() }}
             className={`flex-1 py-2 text-sm font-medium transition-colors ${tab === 'phone' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-50'}`}
           >
             {t('auth.phone')}

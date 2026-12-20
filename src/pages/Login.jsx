@@ -104,13 +104,13 @@ export default function Login() {
 
         <div className="flex rounded-lg overflow-hidden border border-gray-200 mb-6">
           <button
-            onClick={() => { setTab('email'); resetErrors() }}
+            onClick={() => { setTab('email'); setError(''); resetErrors() }}
             className={`flex-1 py-2 text-sm font-medium transition-colors ${tab === 'email' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-50'}`}
           >
             {t('auth.email')}
           </button>
           <button
-            onClick={() => { setTab('phone'); resetErrors() }}
+            onClick={() => { setTab('phone'); setError(''); resetErrors() }}
             className={`flex-1 py-2 text-sm font-medium transition-colors ${tab === 'phone' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-50'}`}
           >
             {t('auth.phone')}
