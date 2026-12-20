@@ -8,7 +8,8 @@
     "logout": "Déconnexion",
     "dashboard": "Tableau de bord",
     "my_profile": "Mon profil",
-    "messages": "Messages"
+    "messages": "Messages",
+    "unread_messages": "Messages non lus : {{count}}"
   },
   "auth": {
     "email": "Email",

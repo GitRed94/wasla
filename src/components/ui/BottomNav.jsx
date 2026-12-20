@@ -2,10 +2,13 @@ import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Home, Search, ClipboardList, MessageCircle, User, LogIn } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useUnread } from '../../context/UnreadContext'
+import UnreadBadge from './UnreadBadge'
 
 export default function BottomNav() {
   const { t } = useTranslation()
   const { user, profile } = useAuth()
+  const { count } = useUnread()
   const location = useLocation()
   const isPresta = profile?.role === 'prestataire'
 
@@ -33,7 +36,12 @@ export default function BottomNav() {
             to={item.to}
             className={`flex flex-col items-center gap-0.5 py-2 px-3 text-xs ${active ? 'text-primary' : 'text-gray-500'}`}
           >
-            <Icon size={20} />
+            <span className="relative">
+              <Icon size={20} />
+              {(item.key === 'dashboard' || item.key === 'messages') && (
+                <UnreadBadge count={count} className="absolute -top-1.5 -end-2" />
+              )}
+            </span>
             {item.label}
           </Link>
         )

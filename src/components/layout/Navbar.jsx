@@ -5,11 +5,14 @@ import { LogOut, Search } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import LanguageSwitcher from '../ui/LanguageSwitcher'
 import BottomNav from '../ui/BottomNav'
+import UnreadBadge from '../ui/UnreadBadge'
+import { useUnread } from '../../context/UnreadContext'
 
 export default function Navbar() {
   const { t } = useTranslation()
   const { user, profile, signOut } = useAuth()
   const navigate = useNavigate()
+  const { count } = useUnread()
   const [signingOut, setSigningOut] = useState(false)
 
   useEffect(() => {
@@ -44,9 +47,10 @@ export default function Navbar() {
               </Link>
               <Link
                 to={profile?.role === 'prestataire' ? '/dashboard' : '/messages'}
-                className="text-gray-700 hover:text-primary text-sm"
+                className="text-gray-700 hover:text-primary text-sm inline-flex items-center"
               >
                 {profile?.role === 'prestataire' ? t('nav.dashboard') : t('nav.messages')}
+                <UnreadBadge count={count} className="ms-1" />
               </Link>
               <button
                 onClick={handleSignOut}

@@ -8,7 +8,8 @@
     "logout": "Logout",
     "dashboard": "Dashboard",
     "my_profile": "My Profile",
-    "messages": "Messages"
+    "messages": "Messages",
+    "unread_messages": "Unread messages: {{count}}"
   },
   "auth": {
     "email": "Email",

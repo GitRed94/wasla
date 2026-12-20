@@ -1,9 +1,14 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { I18nextProvider } from 'react-i18next'
 import { vi } from 'vitest'
 import i18n from '../i18n'
 import BottomNav from '../components/ui/BottomNav'
+
+let mockUnread = { count: 0 }
+vi.mock('../context/UnreadContext', () => ({
+  useUnread: () => mockUnread,
+}))
 
 let mockAuth = { user: null, profile: null }
 vi.mock('../context/AuthContext', () => ({
@@ -19,6 +24,7 @@ function Wrapper({ children }) {
 }
 
 beforeEach(() => {
+  mockUnread = { count: 0 }
   i18n.changeLanguage('fr')
 })
 
@@ -42,4 +48,33 @@ test('client sees messages and client profile links', () => {
   render(<BottomNav />, { wrapper: Wrapper })
   expect(screen.getByRole('link', { name: /messages/i })).toHaveAttribute('href', '/messages')
   expect(screen.getByRole('link', { name: /mon profil/i })).toHaveAttribute('href', '/mon-profil-client')
+})
+
+test('prestataire sees the unread badge inside the dashboard link only', () => {
+  mockUnread = { count: 2 }
+  mockAuth = { user: { id: 'u1' }, profile: { role: 'prestataire' } }
+  render(<BottomNav />, { wrapper: Wrapper })
+  expect(screen.getAllByRole('status')).toHaveLength(1)
+  expect(within(screen.getByRole('link', { name: /tableau de bord/i })).getByRole('status')).toHaveTextContent('2')
+})
+
+test('client sees the unread badge inside the messages link only', () => {
+  mockUnread = { count: 2 }
+  mockAuth = { user: { id: 'u2' }, profile: { role: 'client' } }
+  render(<BottomNav />, { wrapper: Wrapper })
+  expect(screen.getAllByRole('status')).toHaveLength(1)
+  expect(within(screen.getByRole('link', { name: /messages/i })).getByRole('status')).toHaveTextContent('2')
+})
+
+test('logged-out visitor sees no badge', () => {
+  mockUnread = { count: 2 }
+  mockAuth = { user: null, profile: null }
+  render(<BottomNav />, { wrapper: Wrapper })
+  expect(screen.queryByRole('status')).toBeNull()
+})
+
+test('count 0 shows no badge', () => {
+  mockAuth = { user: { id: 'u2' }, profile: { role: 'client' } }
+  render(<BottomNav />, { wrapper: Wrapper })
+  expect(screen.queryByRole('status')).toBeNull()
 })

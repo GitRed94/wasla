@@ -8,7 +8,8 @@
     "logout": "خروج",
     "dashboard": "لوحة التحكم",
     "my_profile": "ملفي",
-    "messages": "الرسائل"
+    "messages": "الرسائل",
+    "unread_messages": "الرسائل غير المقروءة: {{count}}"
   },
   "auth": {
     "email": "البريد الإلكتروني",

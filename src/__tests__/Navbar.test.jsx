@@ -12,6 +12,11 @@ vi.mock('react-router-dom', async () => {
   return { ...actual, useNavigate: () => mockNavigate }
 })
 
+let mockUnread = { count: 0 }
+vi.mock('../context/UnreadContext', () => ({
+  useUnread: () => mockUnread,
+}))
+
 let mockAuth
 vi.mock('../context/AuthContext', () => ({
   useAuth: () => mockAuth,
@@ -28,6 +33,7 @@ function Wrapper({ children }) {
 beforeEach(() => {
   i18n.changeLanguage('fr')
   mockNavigate.mockClear()
+  mockUnread = { count: 0 }
   mockAuth = { user: { id: 'u1' }, profile: { role: 'client' }, signOut: vi.fn().mockResolvedValue() }
 })
 
@@ -50,4 +56,39 @@ test('logged-out visitor sees no sign-out button', () => {
   render(<Navbar />, { wrapper: Wrapper })
   const header = screen.getByTestId('mobile-header')
   expect(within(header).queryByRole('button', { name: 'Déconnexion' })).toBeNull()
+})
+
+function desktopNav() {
+  return document.querySelector('nav.hidden')
+}
+
+test('desktop: client sees the badge inside the messages link only', () => {
+  mockUnread = { count: 3 }
+  render(<Navbar />, { wrapper: Wrapper })
+  const nav = within(desktopNav())
+  expect(nav.getAllByRole('status')).toHaveLength(1)
+  const link = nav.getByRole('link', { name: /messages/i })
+  expect(link).toHaveAttribute('href', '/messages')
+  expect(within(link).getByRole('status')).toHaveTextContent('3')
+})
+
+test('desktop: prestataire sees the badge inside the dashboard link only', () => {
+  mockUnread = { count: 3 }
+  mockAuth = { user: { id: 'u1' }, profile: { role: 'prestataire' }, signOut: vi.fn() }
+  render(<Navbar />, { wrapper: Wrapper })
+  const nav = within(desktopNav())
+  expect(nav.getAllByRole('status')).toHaveLength(1)
+  expect(within(nav.getByRole('link', { name: /tableau de bord/i })).getByRole('status')).toHaveTextContent('3')
+})
+
+test('desktop: no badge when logged out or count is 0', () => {
+  mockUnread = { count: 3 }
+  mockAuth = { user: null, profile: null, signOut: vi.fn() }
+  const { unmount } = render(<Navbar />, { wrapper: Wrapper })
+  expect(within(desktopNav()).queryByRole('status')).toBeNull()
+  unmount()
+  mockUnread = { count: 0 }
+  mockAuth = { user: { id: 'u1' }, profile: { role: 'client' }, signOut: vi.fn() }
+  render(<Navbar />, { wrapper: Wrapper })
+  expect(within(desktopNav()).queryByRole('status')).toBeNull()
 })
