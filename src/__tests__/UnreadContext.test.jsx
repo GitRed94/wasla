@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   channelOn: vi.fn(),
   removeChannel: vi.fn(),
   from: vi.fn(),
+  q: { select: [], is: [], neq: [] },
 }))
 
 vi.mock('../supabaseClient', () => ({
@@ -23,6 +24,7 @@ vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: h.user }) }))
 
 import { UnreadProvider, useUnread } from '../context/UnreadContext'
 
+const rowsOf = (n) => Array.from({ length: n }, () => ({ conversation_id: 'a' }))
 const other = { new: { sender_id: 'u-2' } }
 const own = { new: { sender_id: 'u-1' } }
 let ctx
@@ -38,11 +40,24 @@ beforeEach(() => {
   h.subscribeCb = null
   h.channelOn.mockClear()
   h.removeChannel.mockClear()
+  h.q = { select: [], is: [], neq: [] }
+  h.rows = null
   h.from.mockReset()
   h.from.mockImplementation(() => ({
-    select: () => ({
-      is: () => ({ neq: () => Promise.resolve({ count: h.count, error: null }) }),
-    }),
+    select: (...a) => {
+      h.q.select.push(a)
+      return {
+        is: (...b) => {
+          h.q.is.push(b)
+          return {
+            neq: (...c) => {
+              h.q.neq.push(c)
+              return Promise.resolve({ data: h.rows ?? rowsOf(h.count), error: null })
+            },
+          }
+        },
+      }
+    },
   }))
   const ch = {
     on: (...a) => { h.channelOn(...a); h.handlers.push(a[2]); return ch },
@@ -85,7 +100,7 @@ describe('UnreadProvider', () => {
     const { rerender } = render(<UnreadProvider><Consumer /></UnreadProvider>)
     await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
     h.from.mockImplementation(() => ({
-      select: () => ({ is: () => ({ neq: () => Promise.resolve({ count: null, error: { message: 'x' } }) }) }),
+      select: () => ({ is: () => ({ neq: () => Promise.resolve({ data: null, error: { message: 'x' } }) }) }),
     }))
     await act(async () => { h.handlers[0](other) })
     await new Promise((r) => setTimeout(r, 300))
@@ -106,6 +121,8 @@ describe('UnreadProvider', () => {
     function Probe() { val = useUnread(); return null }
     render(<Probe />)
     expect(val.count).toBe(0)
+    expect(val.byConversation).toEqual({})
+    expect(val.version).toBe(0)
     await expect(val.refresh()).resolves.toBeUndefined()
   })
 
@@ -179,8 +196,8 @@ describe('UnreadProvider', () => {
       select: () => ({ is: () => ({ neq: () => new Promise((r) => resolvers.push(r)) }) }),
     }))
     await act(async () => { ctx.refresh(); ctx.refresh() })
-    await act(async () => { resolvers[1]({ count: 9, error: null }) })
-    await act(async () => { resolvers[0]({ count: 1, error: null }) })
+    await act(async () => { resolvers[1]({ data: rowsOf(9), error: null }) })
+    await act(async () => { resolvers[0]({ data: rowsOf(1), error: null }) })
     expect(screen.getByTestId('c').textContent).toBe('9')
   })
 
@@ -192,7 +209,94 @@ describe('UnreadProvider', () => {
     const { rerender } = render(<UnreadProvider><Consumer /></UnreadProvider>)
     h.user = null
     rerender(<UnreadProvider><Consumer /></UnreadProvider>)
-    await act(async () => { resolveA({ count: 7, error: null }) })
+    await act(async () => { resolveA({ data: rowsOf(7), error: null }) })
     expect(screen.getByTestId('c').textContent).toBe('0')
+  })
+
+  it('builds byConversation and the total from message rows', async () => {
+    h.rows = [{ conversation_id: 'a' }, { conversation_id: 'a' }, { conversation_id: 'b' }]
+    render(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
+    expect(ctx.byConversation).toEqual({ a: 2, b: 1 })
+  })
+
+  it('selects conversation_id rows (no head) filtered to unread messages from others', async () => {
+    render(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
+    expect(h.q.select[0]).toEqual(['conversation_id'])
+    expect(h.q.is[0]).toEqual(['read_at', null])
+    expect(h.q.neq[0]).toEqual(['sender_id', 'u-1'])
+  })
+
+  it('keeps byConversation when the query returns non-array data', async () => {
+    render(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
+    h.rows = 'nope'
+    await act(async () => { ctx.refresh() })
+    expect(ctx.byConversation).toEqual({ a: 3 })
+    expect(screen.getByTestId('c').textContent).toBe('3')
+  })
+
+  it('bumps version and refreshes counts for an event from another user', async () => {
+    render(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
+    const v = ctx.version
+    const calls = h.from.mock.calls.length
+    await act(async () => { h.handlers[0](other) })
+    await waitFor(() => expect(ctx.version).toBe(v + 1))
+    expect(h.from.mock.calls.length).toBe(calls + 1)
+  })
+
+  it('bumps version but does not query counts for my own INSERT/UPDATE', async () => {
+    render(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
+    const v = ctx.version
+    const calls = h.from.mock.calls.length
+    await act(async () => { h.handlers[0](own); h.handlers[1](own) })
+    await waitFor(() => expect(ctx.version).toBe(v + 1))
+    await new Promise((r) => setTimeout(r, 300))
+    expect(ctx.version).toBe(v + 1)
+    expect(h.from.mock.calls.length).toBe(calls)
+  })
+
+  it('a burst of events produces one version bump after the debounce', async () => {
+    render(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
+    const v = ctx.version
+    await act(async () => { for (let i = 0; i < 10; i++) h.handlers[1](i % 2 ? own : other) })
+    expect(ctx.version).toBe(v)
+    await new Promise((r) => setTimeout(r, 350))
+    expect(ctx.version).toBe(v + 1)
+  })
+
+  it('a burst mixing own and other events still refreshes counts once', async () => {
+    render(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
+    const calls = h.from.mock.calls.length
+    await act(async () => { h.handlers[0](other); h.handlers[0](own) })
+    await new Promise((r) => setTimeout(r, 350))
+    expect(h.from.mock.calls.length).toBe(calls + 1)
+  })
+
+  it('logout resets byConversation to {} and version never decreases', async () => {
+    const { rerender } = render(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
+    await act(async () => { h.handlers[0](other) })
+    await waitFor(() => expect(ctx.version).toBe(1))
+    h.user = null
+    rerender(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(ctx.byConversation).toEqual({}))
+    expect(ctx.count).toBe(0)
+    expect(ctx.version).toBe(1)
+  })
+
+  it('keeps refresh identity stable across count changes', async () => {
+    render(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
+    const first = ctx.refresh
+    h.count = 5
+    await act(async () => { ctx.refresh() })
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('5'))
+    expect(ctx.refresh).toBe(first)
   })
 })
