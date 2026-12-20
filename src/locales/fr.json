@@ -35,7 +35,8 @@
     "password_too_short": "Le mot de passe doit contenir au moins 8 caractères",
     "auth_failed": "Échec de la connexion. Vérifiez vos informations.",
     "generic": "Une erreur est survenue",
-    "server_unavailable": "Le service est momentanément indisponible. Réessayez dans une minute."
+    "server_unavailable": "Le service est momentanément indisponible. Réessayez dans une minute.",
+    "password_rules_unmet": "Le mot de passe ne respecte pas toutes les règles."
   },
   "home": {
     "greeting": "Bonjour 👋",

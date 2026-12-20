@@ -35,7 +35,8 @@
     "password_too_short": "Password must be at least 8 characters",
     "auth_failed": "Login failed. Check your credentials.",
     "generic": "Something went wrong",
-    "server_unavailable": "The service is temporarily unavailable. Please try again in a minute."
+    "server_unavailable": "The service is temporarily unavailable. Please try again in a minute.",
+    "password_rules_unmet": "The password does not meet all the rules."
   },
   "home": {
     "greeting": "Hello 👋",

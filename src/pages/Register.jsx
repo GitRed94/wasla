@@ -110,7 +110,7 @@ export default function Register() {
     const cleanEmail = email.trim()
     const ok = validate([
       ['reg-email', !cleanEmail ? t('errors.required') : !EMAIL_REGEX.test(cleanEmail) ? t('errors.invalid_email') : ''],
-      ['reg-password', !password.trim() ? t('errors.required') : !passwordValid(password) ? t('account.password_rules_not_met') : ''],
+      ['reg-password', !password.trim() ? t('errors.required') : !passwordValid(password) ? t('errors.password_rules_unmet') : ''],
     ])
     if (!ok) { setError(''); return }
     setError('')
@@ -118,7 +118,7 @@ export default function Register() {
     setLoading(true)
     try {
       const { data, error } = await supabase.auth.signUp({
-        email,
+        email: cleanEmail,
         password,
         options: { data: { role } },
       })

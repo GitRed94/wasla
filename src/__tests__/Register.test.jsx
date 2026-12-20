@@ -131,11 +131,24 @@ test('email register: weak password shows rules message under the password field
   fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'a@b.co' } })
   fireEvent.change(screen.getByLabelText(/mot de passe/i), { target: { value: 'abc' } })
   fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
-  const msg = i18n.t('account.password_rules_not_met')
+  const msg = 'Le mot de passe ne respecte pas toutes les règles.'
+  expect(i18n.t('errors.password_rules_unmet')).toBe(msg)
   expect(await screen.findByText(msg)).toBeInTheDocument()
   expect(document.getElementById('reg-password-error')).toHaveTextContent(msg)
   expect(screen.getAllByRole('alert')).toHaveLength(1)
   expect(supabase.auth.signUp).not.toHaveBeenCalled()
+})
+
+test('email register: signUp receives the trimmed email', async () => {
+  const { supabase } = await import('../supabaseClient')
+  supabase.auth.signUp.mockClear()
+  render(<Register />, { wrapper: Wrapper })
+  await pickRole()
+  fireEvent.change(screen.getByLabelText(/email/i), { target: { value: ' user@example.com ' } })
+  fireEvent.change(screen.getByLabelText(/mot de passe/i), { target: { value: 'Abcdef12!x' } })
+  fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+  await waitFor(() => expect(supabase.auth.signUp).toHaveBeenCalled())
+  expect(supabase.auth.signUp.mock.calls[0][0].email).toBe('user@example.com')
 })
 
 test('email register: editing a field clears its error', async () => {
