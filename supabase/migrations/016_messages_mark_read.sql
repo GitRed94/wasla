@@ -34,6 +34,7 @@ begin
   if auth.uid() is not null and not (
     old.read_at is null
     and new.read_at is not null
+    and new.id is not distinct from old.id
     and new.conversation_id is not distinct from old.conversation_id
     and new.sender_id is not distinct from old.sender_id
     and new.content is not distinct from old.content
