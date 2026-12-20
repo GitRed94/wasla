@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { WILAYAS } from '../data/wilayas'
-import { normalizePhone } from '../data/validation'
+import { normalizePhone, ALGERIA_MOBILE_REGEX } from '../data/validation'
 import SelectField from '../components/ui/SelectField'
 import Tabs from '../components/ui/Tabs'
 import Button from '../components/ui/Button'
@@ -11,7 +11,6 @@ import Card from '../components/ui/Card'
 import PasswordChangeForm from '../components/ui/PasswordChangeForm'
 import SignOutButton from '../components/ui/SignOutButton'
 
-const ALGERIA_PHONE_REGEX = /^\+213[5-7][0-9]{8}$/
 
 export default function MonProfilClient() {
   const { t } = useTranslation()
@@ -56,7 +55,7 @@ export default function MonProfilClient() {
       return
     }
     const normalizedPhone = phone.trim() ? normalizePhone(phone) : ''
-    if (normalizedPhone && !ALGERIA_PHONE_REGEX.test(normalizedPhone)) {
+    if (normalizedPhone && !ALGERIA_MOBILE_REGEX.test(normalizedPhone)) {
       setError(t('errors.invalid_phone'))
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return

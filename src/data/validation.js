@@ -1,5 +1,8 @@
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+// Algerian mobile numbers only for now (05, 06, 07). Widen here when other countries open.
+export const ALGERIA_MOBILE_REGEX = /^\+213[5-7][0-9]{8}$/
+
 const DEFAULT_COUNTRY_CODE = '213'
 
 // Turns what a user types into E.164 (+<country><number>). Algeria is the default

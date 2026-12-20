@@ -4,11 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import Button from '../components/ui/Button'
-import { EMAIL_REGEX, normalizePhone } from '../data/validation'
+import { EMAIL_REGEX, ALGERIA_MOBILE_REGEX, normalizePhone } from '../data/validation'
 import useFieldErrors from '../hooks/useFieldErrors'
 import FieldError, { inputClass } from '../components/ui/FieldError'
 
-const PHONE_REGEX = /^\+\d{7,15}$/
 
 function authErrorKey(error) {
   return !error.status || error.status >= 500
@@ -64,7 +63,7 @@ export default function Login() {
     resetErrors()
     const normalizedPhone = normalizePhone(phone)
     const ok = validate([
-      ['phone', !phone.trim() ? t('errors.required') : !PHONE_REGEX.test(normalizedPhone) ? t('errors.invalid_phone') : ''],
+      ['phone', !phone.trim() ? t('errors.required') : !ALGERIA_MOBILE_REGEX.test(normalizedPhone) ? t('errors.invalid_phone') : ''],
     ])
     if (!ok) return
     setPhone(normalizedPhone)

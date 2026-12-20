@@ -173,6 +173,19 @@ test('phone tab: bad format shows invalid_phone under phone', async () => {
   expect(supabase.auth.signInWithOtp).not.toHaveBeenCalled()
 })
 
+test.each(['+212612345678', '0212345678', '0412345678'])(
+  'phone tab: %s is refused (Algerian mobiles only)',
+  async typed => {
+    setup()
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('auth.phone') }))
+    typeInto(i18n.t('auth.phone'), typed)
+    submit()
+    await screen.findByRole('alert')
+    expect(document.getElementById('phone-error')).toHaveTextContent(i18n.t('errors.invalid_phone'))
+    expect(supabase.auth.signInWithOtp).not.toHaveBeenCalled()
+  }
+)
+
 test.each(['00213612345678', '0612345678', '612345678', '+213 612 34 56 78'])(
   'phone tab: %s is accepted and sent as +213612345678',
   async typed => {

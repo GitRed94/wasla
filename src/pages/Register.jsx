@@ -5,13 +5,12 @@ import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { CATEGORIES, INCOMPATIBLE_PAIRS } from '../data/categories'
 import { WILAYAS } from '../data/wilayas'
-import { EMAIL_REGEX, normalizePhone } from '../data/validation'
+import { EMAIL_REGEX, ALGERIA_MOBILE_REGEX, normalizePhone } from '../data/validation'
 import SelectField from '../components/ui/SelectField'
 import Button from '../components/ui/Button'
 import useFieldErrors from '../hooks/useFieldErrors'
 import FieldError, { inputClass } from '../components/ui/FieldError'
 
-const PHONE_REGEX = /^\+213[5-7][0-9]{8}$/
 
 const PASSWORD_RULES = [
   { test: v => v.length >= 8,          label: '8 caractères minimum' },
@@ -142,7 +141,7 @@ export default function Register() {
     if (!role) { setRoleError(true); setError(''); return }
     const normalizedPhone = normalizePhone(phone)
     const ok = validate([
-      ['reg-phone', !phone.trim() ? t('errors.required') : !PHONE_REGEX.test(normalizedPhone) ? t('errors.invalid_phone') : ''],
+      ['reg-phone', !phone.trim() ? t('errors.required') : !ALGERIA_MOBILE_REGEX.test(normalizedPhone) ? t('errors.invalid_phone') : ''],
     ])
     if (!ok) { setError(''); return }
     setPhone(normalizedPhone)
@@ -235,7 +234,7 @@ export default function Register() {
       ['s2-first-name', !firstName.trim() ? t('errors.required') : ''],
       ['s2-last-name', !lastName.trim() ? t('errors.required') : ''],
       ['s2-client-wilaya', !clientWilaya ? t('errors.required') : ''],
-      ['s2-client-phone', normalizedClientPhone && !PHONE_REGEX.test(normalizedClientPhone) ? t('errors.invalid_phone') : ''],
+      ['s2-client-phone', normalizedClientPhone && !ALGERIA_MOBILE_REGEX.test(normalizedClientPhone) ? t('errors.invalid_phone') : ''],
     ])
     if (!ok) { setError(''); return }
     setError('')
