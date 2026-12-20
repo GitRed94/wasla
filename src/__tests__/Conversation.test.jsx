@@ -5,9 +5,18 @@ import { vi } from 'vitest'
 import i18n from '../i18n'
 import Conversation from '../pages/Conversation'
 
-const { mockInsert } = vi.hoisted(() => ({
-  mockInsert: vi.fn().mockResolvedValue({ error: null }),
-}))
+const { mockNavigate, mockInsert, mockUpdate, mockEq, mockNeq, mockIs, mockRefresh, realtime } = vi.hoisted(() => {
+  const mockIs = vi.fn().mockResolvedValue({ error: null })
+  const mockNeq = vi.fn(() => ({ is: mockIs }))
+  const mockEq = vi.fn(() => ({ neq: mockNeq }))
+  return {
+    mockInsert: vi.fn().mockResolvedValue({ error: null }),
+    mockUpdate: vi.fn(() => ({ eq: mockEq })),
+    mockEq, mockNeq, mockIs,
+    mockRefresh: vi.fn(),
+    realtime: { handler: null },
+  }
+})
 
 vi.mock('../supabaseClient', () => ({
   supabase: {
@@ -38,11 +47,18 @@ vi.mock('../supabaseClient', () => ({
             }),
           }),
           insert: mockInsert,
+          update: mockUpdate,
         }
       }
       return {}
     }),
-    channel: vi.fn().mockReturnValue({ on: vi.fn().mockReturnThis(), subscribe: vi.fn().mockReturnThis() }),
+    channel: vi.fn(() => {
+      const ch = {
+        on: vi.fn((_e, _f, cb) => { realtime.handler = cb; return ch }),
+        subscribe: vi.fn(() => ch),
+      }
+      return ch
+    }),
     removeChannel: vi.fn(),
   },
 }))
@@ -51,9 +67,13 @@ vi.mock('../context/AuthContext', () => ({
   useAuth: () => ({ user: { id: 'u-1' } }),
 }))
 
+vi.mock('../context/UnreadContext', () => ({
+  useUnread: () => ({ count: 0, refresh: mockRefresh }),
+}))
+
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal()
-  return { ...actual, useNavigate: () => vi.fn() }
+  return { ...actual, useNavigate: () => mockNavigate }
 })
 
 function Wrapper({ children }) {
@@ -69,7 +89,12 @@ function Wrapper({ children }) {
   )
 }
 
-beforeEach(() => { i18n.changeLanguage('fr'); mockInsert.mockClear() })
+beforeEach(() => {
+  i18n.changeLanguage('fr')
+  mockInsert.mockClear()
+  mockUpdate.mockClear(); mockEq.mockClear(); mockNeq.mockClear(); mockIs.mockClear(); mockRefresh.mockClear()
+  realtime.handler = null
+})
 
 test('renders messages from both parties', async () => {
   render(<Conversation />, { wrapper: Wrapper })
@@ -106,4 +131,38 @@ test('conversation container uses dynamic viewport height', async () => {
   const cls = screen.getByRole('main').className
   expect(cls).toContain('100dvh')
   expect(cls).not.toContain('100vh')
+})
+
+test('marks incoming messages as read after loading, then refreshes the unread count', async () => {
+  render(<Conversation />, { wrapper: Wrapper })
+  await waitFor(() => expect(mockIs).toHaveBeenCalledWith('read_at', null))
+  expect(mockUpdate).toHaveBeenCalledWith({ read_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/) })
+  expect(mockEq).toHaveBeenCalledWith('conversation_id', 'conv-1')
+  expect(mockNeq).toHaveBeenCalledWith('sender_id', 'u-1')
+  await waitFor(() => expect(mockRefresh).toHaveBeenCalled())
+})
+
+test('realtime INSERT from the other party marks read again', async () => {
+  render(<Conversation />, { wrapper: Wrapper })
+  await waitFor(() => screen.getByText('Bonjour Karim'))
+  await waitFor(() => expect(realtime.handler).toBeTruthy())
+  await waitFor(() => expect(mockRefresh).toHaveBeenCalled())
+  await new Promise(r => setTimeout(r, 20))
+  mockUpdate.mockClear(); mockRefresh.mockClear()
+  realtime.handler({ new: { id: 'm-3', content: 'Salut', sender_id: 'p-1', created_at: '2026-06-24T10:02:00Z' } })
+  await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1))
+  await waitFor(() => expect(mockRefresh).toHaveBeenCalledTimes(1))
+})
+
+test('realtime INSERT from me does not mark read', async () => {
+  render(<Conversation />, { wrapper: Wrapper })
+  await waitFor(() => screen.getByText('Bonjour Karim'))
+  await waitFor(() => expect(realtime.handler).toBeTruthy())
+  await waitFor(() => expect(mockRefresh).toHaveBeenCalled())
+  await new Promise(r => setTimeout(r, 20))
+  mockUpdate.mockClear(); mockRefresh.mockClear()
+  realtime.handler({ new: { id: 'm-4', content: 'Moi', sender_id: 'u-1', created_at: '2026-06-24T10:03:00Z' } })
+  await new Promise(r => setTimeout(r, 20))
+  expect(mockUpdate).not.toHaveBeenCalled()
+  expect(mockRefresh).not.toHaveBeenCalled()
 })

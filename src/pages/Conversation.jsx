@@ -1,14 +1,17 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
+import { useUnread } from '../context/UnreadContext'
 
 export default function Conversation() {
   const { t } = useTranslation()
   const { id } = useParams()
   const { user } = useAuth()
+  const { refresh } = useUnread()
+  const userId = user.id
   const navigate = useNavigate()
   const bottomRef = useRef(null)
 
@@ -17,6 +20,17 @@ export default function Conversation() {
   const [text, setText] = useState('')
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+
+  const markRead = useCallback(async () => {
+    // Errors are ignored: the unread badge self-corrects on the next event.
+    await supabase
+      .from('messages')
+      .update({ read_at: new Date().toISOString() })
+      .eq('conversation_id', id)
+      .neq('sender_id', userId)
+      .is('read_at', null)
+    refresh()
+  }, [id, userId, refresh])
 
   useEffect(() => {
     async function fetchData() {
@@ -36,9 +50,10 @@ export default function Conversation() {
       setConv(convData)
       setMessages(msgs ?? [])
       setLoading(false)
+      markRead()
     }
     fetchData()
-  }, [id, navigate])
+  }, [id, navigate, markRead])
 
   useEffect(() => {
     const channel = supabase
@@ -48,10 +63,11 @@ export default function Conversation() {
           if (prev.some(m => m.id === payload.new.id)) return prev
           return [...prev, payload.new]
         })
+        if (payload.new.sender_id !== userId) markRead()
       })
       .subscribe()
     return () => { supabase.removeChannel(channel) }
-  }, [id])
+  }, [id, markRead])
 
   useEffect(() => {
     if (typeof bottomRef.current?.scrollIntoView === 'function') {
