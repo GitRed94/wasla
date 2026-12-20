@@ -10,6 +10,7 @@ const { mockNavigate, mockInsert, mockUpdate, mockEq, mockNeq, mockIs, mockRefre
   const mockNeq = vi.fn(() => ({ is: mockIs }))
   const mockEq = vi.fn(() => ({ neq: mockNeq }))
   return {
+    mockNavigate: vi.fn(),
     mockInsert: vi.fn().mockResolvedValue({ error: null }),
     mockUpdate: vi.fn(() => ({ eq: mockEq })),
     mockEq, mockNeq, mockIs,

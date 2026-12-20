@@ -57,6 +57,9 @@ Follow-ups:
 - Unread indicator per conversation in the Messages and Dashboard lists.
 - Messages arriving while the browser tab is hidden are marked read immediately (known limitation).
 - Browser/OS push notifications for when the app is closed (Phase 2).
+- Migration 016's trigger is an allow-list of today's columns; safer form is `to_jsonb(new) - 'read_at' = to_jsonb(old) - 'read_at'` (not urgent, needs a new migration).
+- Realtime scaling: RLS is checked per subscriber per change; later move to a per-user broadcast channel, an `in.(...)` filter or a counter table.
+- A recipient can set `read_at` to any timestamp (harmless until read receipts are shown).
 
 ### Feedback from the user's real-phone test of 1F.1 (2026-12-20)
 - **Firefox mobile, MonProfil**: bottom of the page still cut off, same as before. Not fixed by `dvh`. Revisit at the end (check toolbar position, BottomNav offset, `env(safe-area-inset-bottom)`).

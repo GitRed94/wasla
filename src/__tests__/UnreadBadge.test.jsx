@@ -16,19 +16,22 @@ test('renders nothing when count is 0', () => {
   expect(container).toBeEmptyDOMElement()
 })
 
-test('shows the number for 1 and 9', () => {
+test('shows the number for 1 and 9 (aria-hidden)', () => {
   const { rerender } = render(<UnreadBadge count={1} />, { wrapper: Wrapper })
-  expect(screen.getByRole('status')).toHaveTextContent(/^1$/)
+  expect(screen.getByText('1')).toHaveAttribute('aria-hidden', 'true')
   rerender(<UnreadBadge count={9} />)
-  expect(screen.getByRole('status')).toHaveTextContent(/^9$/)
+  expect(screen.getByText('9')).toHaveAttribute('aria-hidden', 'true')
 })
 
 test('shows 9+ above 9', () => {
   render(<UnreadBadge count={12} />, { wrapper: Wrapper })
-  expect(screen.getByRole('status')).toHaveTextContent('9+')
+  expect(screen.getByText('9+')).toHaveAttribute('aria-hidden', 'true')
 })
 
-test('has an aria-label containing the real count', () => {
+test('has a visually hidden label with the real count and no live region', () => {
   render(<UnreadBadge count={12} />, { wrapper: Wrapper })
-  expect(screen.getByRole('status')).toHaveAttribute('aria-label', 'Messages non lus : 12')
+  const label = screen.getByText('Messages non lus : 12')
+  expect(label).toHaveClass('sr-only')
+  expect(label).not.toHaveAttribute('aria-hidden')
+  expect(screen.queryByRole('status')).toBeNull()
 })

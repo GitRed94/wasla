@@ -54,27 +54,27 @@ test('prestataire sees the unread badge inside the dashboard link only', () => {
   mockUnread = { count: 2 }
   mockAuth = { user: { id: 'u1' }, profile: { role: 'prestataire' } }
   render(<BottomNav />, { wrapper: Wrapper })
-  expect(screen.getAllByRole('status')).toHaveLength(1)
-  expect(within(screen.getByRole('link', { name: /tableau de bord/i })).getByRole('status')).toHaveTextContent('2')
+  expect(screen.getAllByText(/messages non lus/i)).toHaveLength(1)
+  expect(within(screen.getByRole('link', { name: /tableau de bord/i })).getByText(/messages non lus : 2/i)).toHaveClass('sr-only')
 })
 
 test('client sees the unread badge inside the messages link only', () => {
   mockUnread = { count: 2 }
   mockAuth = { user: { id: 'u2' }, profile: { role: 'client' } }
   render(<BottomNav />, { wrapper: Wrapper })
-  expect(screen.getAllByRole('status')).toHaveLength(1)
-  expect(within(screen.getByRole('link', { name: /messages/i })).getByRole('status')).toHaveTextContent('2')
+  expect(screen.getAllByText(/messages non lus/i)).toHaveLength(1)
+  expect(within(screen.getByRole('link', { name: /messages/i })).getByText(/messages non lus : 2/i)).toHaveClass('sr-only')
 })
 
 test('logged-out visitor sees no badge', () => {
   mockUnread = { count: 2 }
   mockAuth = { user: null, profile: null }
   render(<BottomNav />, { wrapper: Wrapper })
-  expect(screen.queryByRole('status')).toBeNull()
+  expect(screen.queryByText(/messages non lus/i)).toBeNull()
 })
 
 test('count 0 shows no badge', () => {
   mockAuth = { user: { id: 'u2' }, profile: { role: 'client' } }
   render(<BottomNav />, { wrapper: Wrapper })
-  expect(screen.queryByRole('status')).toBeNull()
+  expect(screen.queryByText(/messages non lus/i)).toBeNull()
 })

@@ -10,6 +10,7 @@ export function UnreadProvider({ children }) {
   const userId = user?.id
   const [count, setCount] = useState(0)
   const seq = useRef(0)
+  const timer = useRef(null)
 
   const refresh = useCallback(async () => {
     if (!userId) return
@@ -30,12 +31,22 @@ export function UnreadProvider({ children }) {
     setCount(0)
     if (!userId) return undefined
     refresh()
+    // Own messages never change my unread count; bursts (one UPDATE per row
+    // when a conversation is marked read) are coalesced into one query.
+    const onChange = (payload) => {
+      if (payload?.new?.sender_id === userId) return
+      clearTimeout(timer.current)
+      timer.current = setTimeout(refresh, 200)
+    }
     const channel = supabase
       .channel(`unread:${userId}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => refresh())
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, () => refresh())
-      .subscribe()
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, onChange)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, onChange)
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') refresh() // initial subscribe and resync after a drop
+      })
     return () => {
+      clearTimeout(timer.current)
       seq.current++ // invalidate in-flight requests (user change / unmount)
       supabase.removeChannel(channel)
     }

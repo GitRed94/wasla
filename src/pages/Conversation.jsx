@@ -63,6 +63,7 @@ export default function Conversation() {
           if (prev.some(m => m.id === payload.new.id)) return prev
           return [...prev, payload.new]
         })
+        // Known limitation: also marked read at once while the tab is hidden/blurred (see ROADMAP).
         if (payload.new.sender_id !== userId) markRead()
       })
       .subscribe()

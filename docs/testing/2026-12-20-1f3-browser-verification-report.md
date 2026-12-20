@@ -2,7 +2,7 @@
 
 Real browser (Playwright, Chromium), two separate contexts (client + prestataire) against the dev server, live Supabase project with migration 016. Order: mobile 390x844 (FR then AR), then desktop 1280x800 (FR then AR). Test messages prefixed "[TEST]" remain in the shared conversation.
 
-Result: PASS 17, FAIL 0, CANNOT-TEST 0 (one note on console capture below).
+Result: PASS 20 (12 mobile + 8 desktop), FAIL 0, CANNOT-TEST 0. Console errors: desktop 0; mobile console errors were NOT captured (listener lost between tool calls).
 
 ## Mobile 390x844
 
