@@ -46,6 +46,14 @@ Open follow-ups:
 - Finding #7 (error when sending a message) not reproduced; most likely Supabase free-tier auto-pause waking the database. Re-check if it recurs on a warm project.
 - Minor: Login `authErrorKey` maps status 0 (network error) to "auth_failed"; some Arabic strings on /register are still French; an error already on screen is not re-translated on language switch.
 
+### Feedback from the user's real-phone test of 1F.1 (2026-12-20)
+- **Firefox mobile, MonProfil**: bottom of the page still cut off, same as before. Not fixed by `dvh`. Revisit at the end (check toolbar position, BottomNav offset, `env(safe-area-inset-bottom)`).
+- **Login/Register validation is not good enough**: only a generic "Ce champ est requis" appears above the fields. Needed: red border on each invalid field, and an error message under each field saying which one is missing. To fix before or inside 1G.
+- **Sign-out placement**: on mobile the sign-out icon is in the top header while the login button sits at bottom right; keep them in the same place. Decide in 1G.
+- **In-app notification when a message arrives** (user is on another screen, e.g. badge or toast on Messages). Fits Phase 2 notifications or 1G.
+- **End of project: write a functional guide** (epics / user stories) with every feature's requirements and the reason behind each rule (e.g. why the password change is collapsed, why current password is asked first).
+- Items 4, 5, 6 and 7 of the original findings confirmed OK on the phone.
+
 ### Plan 1G — Visual Redesign ("explosive" look) ⏳ NEXT
 Goal: make the app more vivid and enjoyable — stronger colours, more satisfying buttons, livelier animations — while staying trustworthy (open question: how far to move from 1F's "subtle, minimal" brief).
 Approach — design A/B testing before any app-wide rollout:
