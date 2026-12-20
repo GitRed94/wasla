@@ -80,6 +80,23 @@ test('submit calls profiles update with correct fields', async () => {
   })
 })
 
+test.each(['00213612345678', '0612345678', '612345678'])(
+  'saves phone %s as +213612345678',
+  async typed => {
+    render(<MonProfilClient />, { wrapper: Wrapper })
+    await waitFor(() => screen.getByLabelText(/prénom/i))
+    fireEvent.change(screen.getByLabelText(/prénom/i), { target: { value: 'Amina' } })
+    fireEvent.change(screen.getByLabelText(/nom de famille/i), { target: { value: 'Boudiaf' } })
+    fireEvent.change(screen.getByLabelText(/téléphone/i), { target: { value: typed } })
+    fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }))
+    await waitFor(() => {
+      expect(mockUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ contact_phone: '+213612345678' })
+      )
+    })
+  }
+)
+
 test('switches to the account tab and shows the password form', async () => {
   render(<MonProfilClient />, { wrapper: Wrapper })
   await waitFor(() => screen.getByRole('tab', { name: /mon compte/i }))

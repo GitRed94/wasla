@@ -209,6 +209,23 @@ test('email register: empty password shows an error and does not call supabase',
   expect(supabase.auth.signUp).not.toHaveBeenCalled()
 })
 
+test.each(['00213612345678', '0612345678', '612345678'])(
+  'phone register: %s is accepted and sent as +213612345678',
+  async typed => {
+    const { supabase } = await import('../supabaseClient')
+    supabase.auth.signInWithOtp.mockClear()
+    render(<Register />, { wrapper: Wrapper })
+    await pickRole()
+    fireEvent.click(screen.getByRole('button', { name: 'Téléphone' }))
+    fireEvent.change(screen.getByLabelText('Téléphone'), { target: { value: typed } })
+    fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+    await screen.findByLabelText(/code/i)
+    expect(supabase.auth.signInWithOtp).toHaveBeenCalledWith(
+      expect.objectContaining({ phone: '+213612345678' })
+    )
+  }
+)
+
 test('otp step: empty code shows required error', async () => {
   render(<Register />, { wrapper: Wrapper })
   await pickRole()

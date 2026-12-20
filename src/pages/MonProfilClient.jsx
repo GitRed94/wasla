@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { WILAYAS } from '../data/wilayas'
+import { normalizePhone } from '../data/validation'
 import SelectField from '../components/ui/SelectField'
 import Tabs from '../components/ui/Tabs'
 import Button from '../components/ui/Button'
@@ -54,7 +55,8 @@ export default function MonProfilClient() {
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
-    if (phone && !ALGERIA_PHONE_REGEX.test(phone)) {
+    const normalizedPhone = phone.trim() ? normalizePhone(phone) : ''
+    if (normalizedPhone && !ALGERIA_PHONE_REGEX.test(normalizedPhone)) {
       setError(t('errors.invalid_phone'))
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return
@@ -67,7 +69,7 @@ export default function MonProfilClient() {
         first_name: firstName.trim(),
         last_name: lastName.trim(),
         wilaya: wilaya || null,
-        contact_phone: phone.trim() || null,
+        contact_phone: normalizedPhone || null,
       })
       .eq('id', user.id)
     setLoading(false)
@@ -75,6 +77,7 @@ export default function MonProfilClient() {
       setError(t('errors.generic'))
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } else {
+      setPhone(normalizedPhone)
       setSuccess(true)
       window.scrollTo({ top: 0, behavior: 'smooth' })
       setTimeout(() => setSuccess(false), 2000)

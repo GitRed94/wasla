@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import Button from '../components/ui/Button'
-import { EMAIL_REGEX } from '../data/validation'
+import { EMAIL_REGEX, normalizePhone } from '../data/validation'
 import useFieldErrors from '../hooks/useFieldErrors'
 import FieldError, { inputClass } from '../components/ui/FieldError'
 
@@ -62,13 +62,15 @@ export default function Login() {
     e.preventDefault()
     setError('')
     resetErrors()
+    const normalizedPhone = normalizePhone(phone)
     const ok = validate([
-      ['phone', !phone.trim() ? t('errors.required') : !PHONE_REGEX.test(phone) ? t('errors.invalid_phone') : ''],
+      ['phone', !phone.trim() ? t('errors.required') : !PHONE_REGEX.test(normalizedPhone) ? t('errors.invalid_phone') : ''],
     ])
     if (!ok) return
+    setPhone(normalizedPhone)
     setLoading(true)
     try {
-      const { error } = await supabase.auth.signInWithOtp({ phone })
+      const { error } = await supabase.auth.signInWithOtp({ phone: normalizedPhone })
       if (error) setError(t(authErrorKey(error)))
       else setOtpSent(true)
     } catch {

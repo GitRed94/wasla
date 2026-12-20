@@ -166,12 +166,24 @@ test('phone tab: empty phone shows required under phone', async () => {
 test('phone tab: bad format shows invalid_phone under phone', async () => {
   setup()
   fireEvent.click(screen.getByRole('button', { name: i18n.t('auth.phone') }))
-  typeInto(i18n.t('auth.phone'), '0612345678')
+  typeInto(i18n.t('auth.phone'), '12ab')
   submit()
   await screen.findByRole('alert')
   expect(document.getElementById('phone-error')).toHaveTextContent(i18n.t('errors.invalid_phone'))
   expect(supabase.auth.signInWithOtp).not.toHaveBeenCalled()
 })
+
+test.each(['00213612345678', '0612345678', '612345678', '+213 612 34 56 78'])(
+  'phone tab: %s is accepted and sent as +213612345678',
+  async typed => {
+    setup()
+    fireEvent.click(screen.getByRole('button', { name: i18n.t('auth.phone') }))
+    typeInto(i18n.t('auth.phone'), typed)
+    submit()
+    await screen.findByLabelText(i18n.t('auth.enter_otp'))
+    expect(supabase.auth.signInWithOtp).toHaveBeenCalledWith({ phone: '+213612345678' })
+  }
+)
 
 test('phone tab: empty otp shows required under otp', async () => {
   setup()

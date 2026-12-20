@@ -5,7 +5,7 @@ import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { CATEGORIES, INCOMPATIBLE_PAIRS } from '../data/categories'
 import { WILAYAS } from '../data/wilayas'
-import { EMAIL_REGEX } from '../data/validation'
+import { EMAIL_REGEX, normalizePhone } from '../data/validation'
 import SelectField from '../components/ui/SelectField'
 import Button from '../components/ui/Button'
 import useFieldErrors from '../hooks/useFieldErrors'
@@ -140,16 +140,18 @@ export default function Register() {
     e.preventDefault()
     resetErrors()
     if (!role) { setRoleError(true); setError(''); return }
+    const normalizedPhone = normalizePhone(phone)
     const ok = validate([
-      ['reg-phone', !phone.trim() ? t('errors.required') : !PHONE_REGEX.test(phone) ? t('errors.invalid_phone') : ''],
+      ['reg-phone', !phone.trim() ? t('errors.required') : !PHONE_REGEX.test(normalizedPhone) ? t('errors.invalid_phone') : ''],
     ])
     if (!ok) { setError(''); return }
+    setPhone(normalizedPhone)
     setError('')
     setSuccess('')
     setLoading(true)
     try {
       const { error } = await supabase.auth.signInWithOtp({
-        phone,
+        phone: normalizedPhone,
         options: { data: { role } },
       })
       if (error) setError(classifyError(error))
@@ -228,11 +230,12 @@ export default function Register() {
   async function handleStep2ClientSubmit(e) {
     e.preventDefault()
     resetErrors()
+    const normalizedClientPhone = clientPhone.trim() ? normalizePhone(clientPhone) : ''
     const ok = validate([
       ['s2-first-name', !firstName.trim() ? t('errors.required') : ''],
       ['s2-last-name', !lastName.trim() ? t('errors.required') : ''],
       ['s2-client-wilaya', !clientWilaya ? t('errors.required') : ''],
-      ['s2-client-phone', clientPhone && !PHONE_REGEX.test(clientPhone) ? t('errors.invalid_phone') : ''],
+      ['s2-client-phone', normalizedClientPhone && !PHONE_REGEX.test(normalizedClientPhone) ? t('errors.invalid_phone') : ''],
     ])
     if (!ok) { setError(''); return }
     setError('')
@@ -244,7 +247,7 @@ export default function Register() {
           first_name: firstName.trim(),
           last_name: lastName.trim(),
           wilaya: clientWilaya,
-          contact_phone: clientPhone.trim() || null,
+          contact_phone: normalizedClientPhone || null,
         })
         .eq('id', userId)
       if (error) { setError(t('errors.generic')); return }
