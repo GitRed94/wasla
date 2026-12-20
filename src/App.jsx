@@ -13,6 +13,7 @@ import Search from './pages/Search'
 import PrestaireProfile from './pages/PrestaireProfile'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import { useAuth } from './context/AuthContext'
+import { UnreadProvider } from './context/UnreadContext'
 
 function PrestaRedirect({ children }) {
   const { user, profile, prestaProfileComplete } = useAuth()
@@ -24,6 +25,7 @@ function PrestaRedirect({ children }) {
 
 export default function App() {
   return (
+    <UnreadProvider>
     <div className="min-h-dvh bg-surface-muted overflow-x-hidden pb-16 sm:pb-0">
       <ScrollToTop />
       <Navbar />
@@ -43,5 +45,6 @@ export default function App() {
         </Route>
       </Routes>
     </div>
+    </UnreadProvider>
   )
 }
