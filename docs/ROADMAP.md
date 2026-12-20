@@ -61,6 +61,14 @@ Follow-ups:
 - Realtime scaling: RLS is checked per subscriber per change; later move to a per-user broadcast channel, an `in.(...)` filter or a counter table.
 - A recipient can set `read_at` to any timestamp (harmless until read receipts are shown).
 
+### Plan 1F.4 — Live conversation lists + per-conversation unread pill ✅ DONE (2026-12-21)
+The last-message preview is now live on both lists (prestataire Dashboard and client Messages page). Root cause of the Dashboard never updating: its realtime channel never subscribed because `conversations` is not in the realtime publication (see `docs/testing/2026-12-21-dashboard-preview-diagnosis.md`); both lists now refresh from the shared unread/message events. Each row with unread messages shows a red pill with that conversation's unread count (screen-reader text "Messages non lus : N"), bold name and preview, and unread conversations are sorted to the top, then by last-message time. Verified in a real browser (mobile and desktop, French and Arabic): `docs/testing/2026-12-21-1f4-browser-verification-report.md`.
+Follow-ups:
+- The unread count query is capped at PostgREST's 1000 rows; use an RPC/view with `group by` later.
+- A conversation row with no message yet does not appear live until its first message.
+- On a transient refetch error the lists blank instead of keeping the previous content: keep the previous list.
+- The Dashboard refetches `views` on every bump.
+
 ### Feedback from the user's real-phone test of 1F.1 (2026-12-20)
 - **Firefox mobile, MonProfil**: bottom of the page still cut off, same as before. Not fixed by `dvh`. Revisit at the end (check toolbar position, BottomNav offset, `env(safe-area-inset-bottom)`).
 - **Firefox mobile, Conversation page (prestataire account), reported 2026-12-21** — same root problem as the MonProfil cut-off above (dynamic browser toolbar vs fixed BottomNav / `100dvh` heights), seen on the messaging screen too.
