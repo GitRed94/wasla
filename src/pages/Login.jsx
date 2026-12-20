@@ -5,6 +5,8 @@ import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import Button from '../components/ui/Button'
 import { EMAIL_REGEX } from '../data/validation'
+import useFieldErrors from '../hooks/useFieldErrors'
+import FieldError, { inputClass } from '../components/ui/FieldError'
 
 const PHONE_REGEX = /^\+\d{7,15}$/
 
@@ -27,7 +29,7 @@ export default function Login() {
   const [otp, setOtp] = useState('')
   const [otpSent, setOtpSent] = useState(false)
   const [error, setError] = useState('')
-  const [errorField, setErrorField] = useState('')
+  const { errors, validate, clearError, resetErrors } = useFieldErrors()
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
@@ -37,11 +39,13 @@ export default function Login() {
   async function handleEmailLogin(e) {
     e.preventDefault()
     setError('')
-    setErrorField('')
+    resetErrors()
     const cleanEmail = email.trim()
-    if (!cleanEmail) { setError(t('errors.required')); setErrorField('email'); return }
-    if (!EMAIL_REGEX.test(cleanEmail)) { setError(t('errors.invalid_email')); setErrorField('email'); return }
-    if (!password) { setError(t('errors.required')); setErrorField('password'); return }
+    const ok = validate([
+      ['email', !cleanEmail ? t('errors.required') : !EMAIL_REGEX.test(cleanEmail) ? t('errors.invalid_email') : ''],
+      ['password', !password ? t('errors.required') : ''],
+    ])
+    if (!ok) return
     setLoading(true)
     try {
       const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password })
@@ -57,9 +61,11 @@ export default function Login() {
   async function handleSendOtp(e) {
     e.preventDefault()
     setError('')
-    setErrorField('')
-    if (!phone.trim()) { setError(t('errors.required')); setErrorField('phone'); return }
-    if (!PHONE_REGEX.test(phone)) { setError(t('errors.invalid_phone')); setErrorField('phone'); return }
+    resetErrors()
+    const ok = validate([
+      ['phone', !phone.trim() ? t('errors.required') : !PHONE_REGEX.test(phone) ? t('errors.invalid_phone') : ''],
+    ])
+    if (!ok) return
     setLoading(true)
     try {
       const { error } = await supabase.auth.signInWithOtp({ phone })
@@ -75,8 +81,9 @@ export default function Login() {
   async function handleVerifyOtp(e) {
     e.preventDefault()
     setError('')
-    setErrorField('')
-    if (!otp.trim()) { setError(t('errors.required')); setErrorField('otp'); return }
+    resetErrors()
+    const ok = validate([['otp', !otp.trim() ? t('errors.required') : '']])
+    if (!ok) return
     setLoading(true)
     try {
       const { error } = await supabase.auth.verifyOtp({ phone, token: otp, type: 'sms' })
@@ -96,13 +103,13 @@ export default function Login() {
 
         <div className="flex rounded-lg overflow-hidden border border-gray-200 mb-6">
           <button
-            onClick={() => setTab('email')}
+            onClick={() => { setTab('email'); resetErrors() }}
             className={`flex-1 py-2 text-sm font-medium transition-colors ${tab === 'email' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-50'}`}
           >
             {t('auth.email')}
           </button>
           <button
-            onClick={() => setTab('phone')}
+            onClick={() => { setTab('phone'); resetErrors() }}
             className={`flex-1 py-2 text-sm font-medium transition-colors ${tab === 'phone' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-50'}`}
           >
             {t('auth.phone')}
@@ -121,10 +128,12 @@ export default function Login() {
                 id="email"
                 type="email"
                 value={email}
-                onChange={e => setEmail(e.target.value)}
-                aria-invalid={errorField === 'email'}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={e => { setEmail(e.target.value); clearError('email') }}
+                aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? 'email-error' : undefined}
+                className={inputClass(!!errors.email)}
               />
+              <FieldError id="email" message={errors.email} />
             </div>
             <div>
               <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
@@ -134,10 +143,12 @@ export default function Login() {
                 id="password"
                 type="password"
                 value={password}
-                onChange={e => setPassword(e.target.value)}
-                aria-invalid={errorField === 'password'}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={e => { setPassword(e.target.value); clearError('password') }}
+                aria-invalid={!!errors.password}
+                aria-describedby={errors.password ? 'password-error' : undefined}
+                className={inputClass(!!errors.password)}
               />
+              <FieldError id="password" message={errors.password} />
             </div>
             <Button type="submit" loading={loading}>
               {loading ? 'Connexion en cours...' : t('auth.submit_login')}
@@ -156,10 +167,12 @@ export default function Login() {
                 type="tel"
                 placeholder="+213612345678"
                 value={phone}
-                onChange={e => setPhone(e.target.value)}
-                aria-invalid={errorField === 'phone'}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={e => { setPhone(e.target.value); clearError('phone') }}
+                aria-invalid={!!errors.phone}
+                aria-describedby={errors.phone ? 'phone-error' : undefined}
+                className={inputClass(!!errors.phone)}
               />
+              <FieldError id="phone" message={errors.phone} />
             </div>
             <Button type="submit" loading={loading}>
               {t('auth.submit_login')}
@@ -178,10 +191,12 @@ export default function Login() {
                 id="otp"
                 type="text"
                 value={otp}
-                onChange={e => setOtp(e.target.value)}
-                aria-invalid={errorField === 'otp'}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={e => { setOtp(e.target.value); clearError('otp') }}
+                aria-invalid={!!errors.otp}
+                aria-describedby={errors.otp ? 'otp-error' : undefined}
+                className={inputClass(!!errors.otp)}
               />
+              <FieldError id="otp" message={errors.otp} />
             </div>
             <Button type="submit" loading={loading}>
               {t('auth.verify')}
