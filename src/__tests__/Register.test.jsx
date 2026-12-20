@@ -220,3 +220,115 @@ test('email register: server 500 shows server unavailable message', async () => 
   fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
   expect(await screen.findByText(i18n.t('errors.server_unavailable'))).toBeInTheDocument()
 })
+
+async function goToStep2(roleRegex) {
+  fireEvent.click(screen.getByText(roleRegex).closest('label'))
+  fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'test@test.com' } })
+  fireEvent.change(screen.getByLabelText(/mot de passe/i), { target: { value: 'Test1234!' } })
+  fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+  await screen.findByText(/terminer plus tard/i)
+}
+
+test('prestataire step 2 empty submit flags all four required fields', async () => {
+  render(<Register />, { wrapper: Wrapper })
+  await goToStep2(/prestataire — je propose/i)
+  fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }))
+  const alerts = await screen.findAllByRole('alert')
+  expect(alerts).toHaveLength(4)
+  for (const id of ['s2-display-name', 's2-wilaya', 's2-commune', 's2-primary-category']) {
+    expect(document.getElementById(id + '-error')).toHaveTextContent('Ce champ est requis')
+    expect(document.getElementById(id)).toHaveAttribute('aria-invalid', 'true')
+    expect(document.getElementById(id)).toHaveAttribute('aria-describedby', id + '-error')
+  }
+  expect(mockUpsert).not.toHaveBeenCalled()
+})
+
+test('prestataire step 2: whitespace-only name is empty; typing clears that error only', async () => {
+  render(<Register />, { wrapper: Wrapper })
+  await goToStep2(/prestataire — je propose/i)
+  fireEvent.change(document.getElementById('s2-display-name'), { target: { value: '   ' } })
+  fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }))
+  await screen.findAllByRole('alert')
+  expect(document.getElementById('s2-display-name-error')).toBeInTheDocument()
+  fireEvent.change(document.getElementById('s2-display-name'), { target: { value: 'Ali' } })
+  expect(document.getElementById('s2-display-name-error')).toBeNull()
+  expect(document.getElementById('s2-commune-error')).toBeInTheDocument()
+})
+
+test('prestataire step 2: selecting a wilaya clears its error', async () => {
+  render(<Register />, { wrapper: Wrapper })
+  await goToStep2(/prestataire — je propose/i)
+  fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }))
+  await screen.findAllByRole('alert')
+  expect(document.getElementById('s2-wilaya-error')).toBeInTheDocument()
+  fireEvent.click(document.getElementById('s2-wilaya'))
+  fireEvent.click(screen.getAllByRole('option')[1])
+  expect(document.getElementById('s2-wilaya-error')).toBeNull()
+  expect(document.getElementById('s2-primary-category-error')).toBeInTheDocument()
+})
+
+test('prestataire step 2: selecting a category clears its error', async () => {
+  render(<Register />, { wrapper: Wrapper })
+  await goToStep2(/prestataire — je propose/i)
+  fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }))
+  await screen.findAllByRole('alert')
+  fireEvent.click(document.getElementById('s2-primary-category'))
+  fireEvent.click(screen.getAllByRole('option')[1])
+  expect(document.getElementById('s2-primary-category-error')).toBeNull()
+})
+
+test('prestataire step 2: upsert failure shows generic error in banner only', async () => {
+  mockUpsert.mockResolvedValueOnce({ error: { message: 'boom' } })
+  render(<Register />, { wrapper: Wrapper })
+  await goToStep2(/prestataire — je propose/i)
+  fireEvent.change(document.getElementById('s2-display-name'), { target: { value: 'Ali' } })
+  fireEvent.change(document.getElementById('s2-commune'), { target: { value: 'Bab Ezzouar' } })
+  fireEvent.click(document.getElementById('s2-wilaya'))
+  fireEvent.click(screen.getAllByRole('option')[1])
+  fireEvent.click(document.getElementById('s2-primary-category'))
+  fireEvent.click(screen.getAllByRole('option')[1])
+  fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }))
+  expect(await screen.findByText(i18n.t('errors.generic'))).toBeInTheDocument()
+  expect(screen.queryAllByRole('alert')).toHaveLength(0)
+})
+
+test('client step 2 empty submit flags first name, last name and wilaya; empty phone allowed', async () => {
+  render(<Register />, { wrapper: Wrapper })
+  await goToStep2(/client — je cherche/i)
+  fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }))
+  const alerts = await screen.findAllByRole('alert')
+  expect(alerts).toHaveLength(3)
+  for (const id of ['s2-first-name', 's2-last-name', 's2-client-wilaya']) {
+    expect(document.getElementById(id + '-error')).toHaveTextContent('Ce champ est requis')
+    expect(document.getElementById(id)).toHaveAttribute('aria-invalid', 'true')
+  }
+  expect(document.getElementById('s2-client-phone-error')).toBeNull()
+})
+
+test('client step 2: invalid phone shows invalid_phone under the phone input; selecting wilaya clears error', async () => {
+  render(<Register />, { wrapper: Wrapper })
+  await goToStep2(/client — je cherche/i)
+  fireEvent.change(document.getElementById('s2-client-phone'), { target: { value: '123' } })
+  fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }))
+  await screen.findAllByRole('alert')
+  expect(document.getElementById('s2-client-phone-error')).toHaveTextContent(i18n.t('errors.invalid_phone'))
+  expect(document.getElementById('s2-client-phone')).toHaveAttribute('aria-invalid', 'true')
+  fireEvent.click(document.getElementById('s2-client-wilaya'))
+  fireEvent.click(screen.getAllByRole('option')[1])
+  expect(document.getElementById('s2-client-wilaya-error')).toBeNull()
+  fireEvent.change(document.getElementById('s2-client-phone'), { target: { value: '+2136' } })
+  expect(document.getElementById('s2-client-phone-error')).toBeNull()
+})
+
+test('client step 2: update failure shows generic error in banner only', async () => {
+  mockUpdate.mockReturnValueOnce({ eq: vi.fn().mockResolvedValue({ error: { message: 'boom' } }) })
+  render(<Register />, { wrapper: Wrapper })
+  await goToStep2(/client — je cherche/i)
+  fireEvent.change(document.getElementById('s2-first-name'), { target: { value: 'A' } })
+  fireEvent.change(document.getElementById('s2-last-name'), { target: { value: 'B' } })
+  fireEvent.click(document.getElementById('s2-client-wilaya'))
+  fireEvent.click(screen.getAllByRole('option')[1])
+  fireEvent.click(screen.getByRole('button', { name: /enregistrer/i }))
+  expect(await screen.findByText(i18n.t('errors.generic'))).toBeInTheDocument()
+  expect(screen.queryAllByRole('alert')).toHaveLength(0)
+})

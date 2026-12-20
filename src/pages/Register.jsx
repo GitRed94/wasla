@@ -193,10 +193,14 @@ export default function Register() {
 
   async function handleStep2PrestaSubmit(e) {
     e.preventDefault()
-    if (!displayName.trim()) { setError(t('errors.required')); return }
-    if (!wilaya) { setError(t('errors.required')); return }
-    if (!commune.trim()) { setError(t('errors.required')); return }
-    if (!primaryCategory) { setError(t('errors.required')); return }
+    resetErrors()
+    const ok = validate([
+      ['s2-display-name', !displayName.trim() ? t('errors.required') : ''],
+      ['s2-wilaya', !wilaya ? t('errors.required') : ''],
+      ['s2-commune', !commune.trim() ? t('errors.required') : ''],
+      ['s2-primary-category', !primaryCategory ? t('errors.required') : ''],
+    ])
+    if (!ok) { setError(''); return }
     setError('')
     setLoading(true)
     try {
@@ -223,12 +227,14 @@ export default function Register() {
 
   async function handleStep2ClientSubmit(e) {
     e.preventDefault()
-    if (!firstName.trim()) { setError(t('errors.required')); return }
-    if (!lastName.trim()) { setError(t('errors.required')); return }
-    if (!clientWilaya) { setError(t('errors.required')); return }
-    if (clientPhone && !PHONE_REGEX.test(clientPhone)) {
-      setError(t('errors.invalid_phone')); return
-    }
+    resetErrors()
+    const ok = validate([
+      ['s2-first-name', !firstName.trim() ? t('errors.required') : ''],
+      ['s2-last-name', !lastName.trim() ? t('errors.required') : ''],
+      ['s2-client-wilaya', !clientWilaya ? t('errors.required') : ''],
+      ['s2-client-phone', clientPhone && !PHONE_REGEX.test(clientPhone) ? t('errors.invalid_phone') : ''],
+    ])
+    if (!ok) { setError(''); return }
     setError('')
     setLoading(true)
     try {
@@ -270,22 +276,28 @@ export default function Register() {
                 id="s2-display-name"
                 type="text"
                 value={displayName}
-                onChange={e => setDisplayName(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={e => { setDisplayName(e.target.value); clearError('s2-display-name') }}
+                aria-invalid={!!errors['s2-display-name']}
+                aria-describedby={errors['s2-display-name'] ? 's2-display-name-error' : undefined}
+                className={inputClass(!!errors['s2-display-name'])}
               />
+              <FieldError id="s2-display-name" message={errors['s2-display-name']} />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="s2-wilaya" className="block text-sm font-medium text-gray-700 mb-1">
                 {t('profile_setup.wilaya')} *
               </label>
               <SelectField
+                id="s2-wilaya"
+                invalid={!!errors['s2-wilaya']}
                 value={wilaya}
-                onChange={setWilaya}
+                onChange={v => { setWilaya(v); clearError('s2-wilaya') }}
                 placeholder={t('search.all_wilayas')}
                 options={wilayaOptions}
                 className="w-full"
               />
+              <FieldError id="s2-wilaya" message={errors['s2-wilaya']} />
             </div>
 
             <div>
@@ -296,22 +308,28 @@ export default function Register() {
                 id="s2-commune"
                 type="text"
                 value={commune}
-                onChange={e => setCommune(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={e => { setCommune(e.target.value); clearError('s2-commune') }}
+                aria-invalid={!!errors['s2-commune']}
+                aria-describedby={errors['s2-commune'] ? 's2-commune-error' : undefined}
+                className={inputClass(!!errors['s2-commune'])}
               />
+              <FieldError id="s2-commune" message={errors['s2-commune']} />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="s2-primary-category" className="block text-sm font-medium text-gray-700 mb-1">
                 {t('register_step2.primary_category')} *
               </label>
               <SelectField
+                id="s2-primary-category"
+                invalid={!!errors['s2-primary-category']}
                 value={primaryCategory}
-                onChange={v => { setPrimaryCategory(v); setSecondaryCategories([]) }}
+                onChange={v => { setPrimaryCategory(v); setSecondaryCategories([]); clearError('s2-primary-category') }}
                 placeholder={t('search.all_categories')}
                 options={categoryOptions}
                 className="w-full"
               />
+              <FieldError id="s2-primary-category" message={errors['s2-primary-category']} />
             </div>
 
             {primaryCategory && (
@@ -394,9 +412,12 @@ export default function Register() {
                 id="s2-first-name"
                 type="text"
                 value={firstName}
-                onChange={e => setFirstName(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={e => { setFirstName(e.target.value); clearError('s2-first-name') }}
+                aria-invalid={!!errors['s2-first-name']}
+                aria-describedby={errors['s2-first-name'] ? 's2-first-name-error' : undefined}
+                className={inputClass(!!errors['s2-first-name'])}
               />
+              <FieldError id="s2-first-name" message={errors['s2-first-name']} />
             </div>
 
             <div>
@@ -407,35 +428,45 @@ export default function Register() {
                 id="s2-last-name"
                 type="text"
                 value={lastName}
-                onChange={e => setLastName(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={e => { setLastName(e.target.value); clearError('s2-last-name') }}
+                aria-invalid={!!errors['s2-last-name']}
+                aria-describedby={errors['s2-last-name'] ? 's2-last-name-error' : undefined}
+                className={inputClass(!!errors['s2-last-name'])}
               />
+              <FieldError id="s2-last-name" message={errors['s2-last-name']} />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="s2-client-wilaya" className="block text-sm font-medium text-gray-700 mb-1">
                 {t('client_profile.wilaya')} *
               </label>
               <SelectField
+                id="s2-client-wilaya"
+                invalid={!!errors['s2-client-wilaya']}
                 value={clientWilaya}
-                onChange={setClientWilaya}
+                onChange={v => { setClientWilaya(v); clearError('s2-client-wilaya') }}
                 placeholder={t('search.all_wilayas')}
                 options={wilayaOptions}
                 className="w-full"
               />
+              <FieldError id="s2-client-wilaya" message={errors['s2-client-wilaya']} />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="s2-client-phone" className="block text-sm font-medium text-gray-700 mb-1">
                 {t('register_step2.phone_optional')}
               </label>
               <input
+                id="s2-client-phone"
                 type="tel"
                 placeholder="+213612345678"
                 value={clientPhone}
-                onChange={e => setClientPhone(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={e => { setClientPhone(e.target.value); clearError('s2-client-phone') }}
+                aria-invalid={!!errors['s2-client-phone']}
+                aria-describedby={errors['s2-client-phone'] ? 's2-client-phone-error' : undefined}
+                className={inputClass(!!errors['s2-client-phone'])}
               />
+              <FieldError id="s2-client-phone" message={errors['s2-client-phone']} />
               <p className="text-xs text-gray-400 mt-1">{t('register_step2.phone_privacy')}</p>
             </div>
 
