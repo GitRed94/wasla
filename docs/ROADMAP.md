@@ -60,6 +60,11 @@ Follow-ups:
 
 ### Feedback from the user's real-phone test of 1F.1 (2026-12-20)
 - **Firefox mobile, MonProfil**: bottom of the page still cut off, same as before. Not fixed by `dvh`. Revisit at the end (check toolbar position, BottomNav offset, `env(safe-area-inset-bottom)`).
+- **Firefox mobile, Conversation page (prestataire account), reported 2026-12-21** — same root problem as the MonProfil cut-off above (dynamic browser toolbar vs fixed BottomNav / `100dvh` heights), seen on the messaging screen too.
+  - Steps to reproduce: 1) Firefox on a phone, log in with a prestataire account. 2) Open "Tableau de bord" and open a conversation. 3) Try to send a message and scroll in the conversation.
+  - Observed: the bottom bar (Accueil, Rechercher, Tableau de bord, Mon profil) is cut off, and so is part of the "Écrire un message" input area, so typing and sending is awkward.
+  - Expected: the whole input and the bottom bar stay visible and usable above the browser toolbar.
+  - Not reproducible in Chromium (Playwright 390x844). Fix with the new design (Plan 1G) and re-test on a real Firefox phone; candidates: `env(safe-area-inset-bottom)`, `interactive-widget=resizes-content` viewport meta, `visualViewport`-based height instead of the fixed `calc(100dvh - 121px)` in `src/pages/Conversation.jsx`.
 - **Login/Register validation is not good enough** (FIXED in Plan 1F.2): only a generic "Ce champ est requis" appears above the fields. Needed: red border on each invalid field, and an error message under each field saying which one is missing. To fix before or inside 1G.
 - **Sign-out placement**: on mobile the sign-out icon is in the top header while the login button sits at bottom right; keep them in the same place. Decide in 1G.
 - **In-app notification when a message arrives** (user is on another screen, e.g. badge or toast on Messages). Fits Phase 2 notifications or 1G.
