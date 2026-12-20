@@ -8,6 +8,8 @@ import { WILAYAS } from '../data/wilayas'
 import { EMAIL_REGEX } from '../data/validation'
 import SelectField from '../components/ui/SelectField'
 import Button from '../components/ui/Button'
+import useFieldErrors from '../hooks/useFieldErrors'
+import FieldError, { inputClass } from '../components/ui/FieldError'
 
 const PHONE_REGEX = /^\+213[5-7][0-9]{8}$/
 
@@ -45,6 +47,7 @@ export default function Register() {
   const [success, setSuccess] = useState('')
   const [loading, setLoading] = useState(false)
   const [roleError, setRoleError] = useState(false)
+  const { errors, validate, clearError, resetErrors } = useFieldErrors()
 
   // Step 2 — prestataire
   const [displayName, setDisplayName] = useState('')
@@ -93,6 +96,7 @@ export default function Register() {
     setUserId(uid)
     setStep(2)
     setError('')
+    resetErrors()
   }
 
   function afterStep2(r) {
@@ -101,14 +105,14 @@ export default function Register() {
 
   async function handleEmailRegister(e) {
     e.preventDefault()
+    resetErrors()
     if (!role) { setRoleError(true); setError(''); return }
-    if (!email.trim()) { setError(t('errors.required')); return }
-    if (!EMAIL_REGEX.test(email.trim())) { setError(t('errors.invalid_email')); return }
-    if (!password) { setError(t('errors.required')); return }
-    if (!passwordValid(password)) {
-      setError('Le mot de passe ne respecte pas tous les critères de sécurité.')
-      return
-    }
+    const cleanEmail = email.trim()
+    const ok = validate([
+      ['reg-email', !cleanEmail ? t('errors.required') : !EMAIL_REGEX.test(cleanEmail) ? t('errors.invalid_email') : ''],
+      ['reg-password', !password.trim() ? t('errors.required') : !passwordValid(password) ? t('account.password_rules_not_met') : ''],
+    ])
+    if (!ok) { setError(''); return }
     setError('')
     setSuccess('')
     setLoading(true)
@@ -134,8 +138,12 @@ export default function Register() {
 
   async function handleSendOtp(e) {
     e.preventDefault()
+    resetErrors()
     if (!role) { setRoleError(true); setError(''); return }
-    if (!PHONE_REGEX.test(phone)) { setError(t('errors.invalid_phone')); return }
+    const ok = validate([
+      ['reg-phone', !phone.trim() ? t('errors.required') : !PHONE_REGEX.test(phone) ? t('errors.invalid_phone') : ''],
+    ])
+    if (!ok) { setError(''); return }
     setError('')
     setSuccess('')
     setLoading(true)
@@ -155,7 +163,9 @@ export default function Register() {
 
   async function handleVerifyOtp(e) {
     e.preventDefault()
-    if (!otp.trim()) { setError(t('errors.required')); return }
+    resetErrors()
+    const ok = validate([['reg-otp', !otp.trim() ? t('errors.required') : '']])
+    if (!ok) { setError(''); return }
     setError('')
     setLoading(true)
     try {
@@ -465,7 +475,7 @@ export default function Register() {
                 name="role"
                 value={r}
                 checked={role === r}
-                onChange={() => { setRole(r); setRoleError(false) }}
+                onChange={() => { setRole(r); setRoleError(false); resetErrors() }}
                 className="accent-primary"
               />
               <span className="text-sm">{t(`auth.role_${r}`)}</span>
@@ -475,13 +485,13 @@ export default function Register() {
 
         <div className="flex rounded-lg overflow-hidden border border-gray-200 mb-6">
           <button
-            onClick={() => setTab('email')}
+            onClick={() => { setTab('email'); resetErrors() }}
             className={`flex-1 py-2 text-sm font-medium transition-colors ${tab === 'email' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-50'}`}
           >
             {t('auth.email')}
           </button>
           <button
-            onClick={() => setTab('phone')}
+            onClick={() => { setTab('phone'); resetErrors() }}
             className={`flex-1 py-2 text-sm font-medium transition-colors ${tab === 'phone' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-50'}`}
           >
             {t('auth.phone')}
@@ -501,9 +511,12 @@ export default function Register() {
                 id="reg-email"
                 type="email"
                 value={email}
-                onChange={e => setEmail(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={e => { setEmail(e.target.value); clearError('reg-email') }}
+                aria-invalid={!!errors['reg-email']}
+                aria-describedby={errors['reg-email'] ? 'reg-email-error' : undefined}
+                className={inputClass(!!errors['reg-email'])}
               />
+              <FieldError id="reg-email" message={errors['reg-email']} />
             </div>
             <div>
               <label htmlFor="reg-password" className="block text-sm font-medium text-gray-700 mb-1">
@@ -513,9 +526,12 @@ export default function Register() {
                 id="reg-password"
                 type="password"
                 value={password}
-                onChange={e => setPassword(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={e => { setPassword(e.target.value); clearError('reg-password') }}
+                aria-invalid={!!errors['reg-password']}
+                aria-describedby={errors['reg-password'] ? 'reg-password-error' : undefined}
+                className={inputClass(!!errors['reg-password'])}
               />
+              <FieldError id="reg-password" message={errors['reg-password']} />
               <div className="mt-2 space-y-1">
                 {PASSWORD_RULES.map(rule => {
                   const met = rule.test(password)
@@ -548,9 +564,12 @@ export default function Register() {
                 type="tel"
                 placeholder="+213612345678"
                 value={phone}
-                onChange={e => setPhone(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={e => { setPhone(e.target.value); clearError('reg-phone') }}
+                aria-invalid={!!errors['reg-phone']}
+                aria-describedby={errors['reg-phone'] ? 'reg-phone-error' : undefined}
+                className={inputClass(!!errors['reg-phone'])}
               />
+              <FieldError id="reg-phone" message={errors['reg-phone']} />
             </div>
             <Button type="submit" loading={loading}>
               {loading ? t('register_step2.saving') : t('auth.submit_register')}
@@ -569,9 +588,12 @@ export default function Register() {
                 id="reg-otp"
                 type="text"
                 value={otp}
-                onChange={e => setOtp(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={e => { setOtp(e.target.value); clearError('reg-otp') }}
+                aria-invalid={!!errors['reg-otp']}
+                aria-describedby={errors['reg-otp'] ? 'reg-otp-error' : undefined}
+                className={inputClass(!!errors['reg-otp'])}
               />
+              <FieldError id="reg-otp" message={errors['reg-otp']} />
             </div>
             <Button type="submit" loading={loading}>
               {t('auth.verify')}

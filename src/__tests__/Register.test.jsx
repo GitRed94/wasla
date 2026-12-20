@@ -110,11 +110,71 @@ async function pickRole() {
   fireEvent.click(screen.getByText(/client — je cherche/i).closest('label'))
 }
 
-test('email register: empty email shows required error', async () => {
+test('email register: nothing typed flags email and password with an alert each', async () => {
   render(<Register />, { wrapper: Wrapper })
   await pickRole()
   fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+  const alerts = await screen.findAllByRole('alert')
+  expect(alerts).toHaveLength(2)
+  expect(document.getElementById('reg-email-error')).toHaveTextContent('Ce champ est requis')
+  expect(document.getElementById('reg-password-error')).toHaveTextContent('Ce champ est requis')
+  expect(document.getElementById('reg-email')).toHaveAttribute('aria-invalid', 'true')
+  expect(document.getElementById('reg-password')).toHaveAttribute('aria-invalid', 'true')
+  expect(document.getElementById('reg-email')).toHaveAttribute('aria-describedby', 'reg-email-error')
+})
+
+test('email register: weak password shows rules message under the password field, not in banner', async () => {
+  const { supabase } = await import('../supabaseClient')
+  supabase.auth.signUp.mockClear()
+  render(<Register />, { wrapper: Wrapper })
+  await pickRole()
+  fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'a@b.co' } })
+  fireEvent.change(screen.getByLabelText(/mot de passe/i), { target: { value: 'abc' } })
+  fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+  const msg = i18n.t('account.password_rules_not_met')
+  expect(await screen.findByText(msg)).toBeInTheDocument()
+  expect(document.getElementById('reg-password-error')).toHaveTextContent(msg)
+  expect(screen.getAllByRole('alert')).toHaveLength(1)
+  expect(supabase.auth.signUp).not.toHaveBeenCalled()
+})
+
+test('email register: editing a field clears its error', async () => {
+  render(<Register />, { wrapper: Wrapper })
+  await pickRole()
+  fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+  await screen.findAllByRole('alert')
+  fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'a' } })
+  expect(document.getElementById('reg-email-error')).toBeNull()
+  expect(document.getElementById('reg-email')).not.toHaveAttribute('aria-invalid', 'true')
+  expect(document.getElementById('reg-password-error')).not.toBeNull()
+})
+
+test('email register: server error stays in banner only', async () => {
+  const { supabase } = await import('../supabaseClient')
+  supabase.auth.signUp.mockResolvedValueOnce({ data: null, error: { status: 429 } })
+  render(<Register />, { wrapper: Wrapper })
+  await pickRole()
+  fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'test@test.com' } })
+  fireEvent.change(screen.getByLabelText(/mot de passe/i), { target: { value: 'Test1234!' } })
+  fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+  expect(await screen.findByText(/trop de tentatives/i)).toBeInTheDocument()
+  expect(document.getElementById('reg-email-error')).toBeNull()
+  expect(document.getElementById('reg-password-error')).toBeNull()
+})
+
+test('phone register: empty and invalid phone show error under the phone input', async () => {
+  render(<Register />, { wrapper: Wrapper })
+  await pickRole()
+  fireEvent.click(screen.getByRole('button', { name: 'Téléphone' }))
+  fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
   expect(await screen.findByText('Ce champ est requis')).toBeInTheDocument()
+  expect(document.getElementById('reg-phone')).toHaveAttribute('aria-invalid', 'true')
+  expect(document.getElementById('reg-phone-error')).toHaveTextContent('Ce champ est requis')
+  fireEvent.change(screen.getByLabelText('Téléphone'), { target: { value: '123' } })
+  expect(document.getElementById('reg-phone-error')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+  expect(await screen.findByText(i18n.t('errors.invalid_phone'))).toBeInTheDocument()
+  expect(document.getElementById('reg-phone-error')).toHaveTextContent(i18n.t('errors.invalid_phone'))
 })
 
 test('email register: email without @ shows invalid email error', async () => {
@@ -146,6 +206,8 @@ test('otp step: empty code shows required error', async () => {
   expect(otpInput).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: /vérifier/i }))
   expect(await screen.findByText('Ce champ est requis')).toBeInTheDocument()
+  expect(document.getElementById('reg-otp')).toHaveAttribute('aria-invalid', 'true')
+  expect(document.getElementById('reg-otp-error')).toHaveTextContent('Ce champ est requis')
 })
 
 test('email register: server 500 shows server unavailable message', async () => {
