@@ -9,7 +9,7 @@ function normalizeText(str) {
     .trim()
 }
 
-export default function SelectField({ value, onChange, placeholder, options, className = '' }) {
+export default function SelectField({ value, onChange, placeholder, options, className = '', id, invalid = false }) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const ref = useRef(null)
@@ -76,12 +76,15 @@ export default function SelectField({ value, onChange, placeholder, options, cla
   return (
     <div ref={ref} className={`relative ${className}`}>
       <button
+        id={id}
         type="button"
         role="combobox"
+        aria-invalid={invalid ? 'true' : undefined}
+        aria-describedby={invalid && id ? `${id}-error` : undefined}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2.5 bg-white rounded-lg text-sm text-left border border-gray-200"
+        className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 bg-white rounded-lg text-sm text-left border ${invalid ? 'border-red-500' : 'border-gray-200'}`}
       >
         <span className={`truncate ${selected ? 'text-gray-800' : 'text-gray-400'}`}>
           {selected ? selected.label : placeholder}
