@@ -388,3 +388,42 @@ test('register: switching phone to email tab clears the server banner', async ()
   fireEvent.click(screen.getByRole('button', { name: 'Email' }))
   expect(screen.queryByText(i18n.t('errors.server_unavailable'))).not.toBeInTheDocument()
 })
+
+async function fillAndSignUp() {
+  fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'test@test.com' } })
+  fireEvent.change(screen.getByLabelText(/mot de passe/i), { target: { value: 'Test1234!' } })
+  fireEvent.click(screen.getByRole('button', { name: /s'inscrire/i }))
+}
+
+test('register: switching tabs clears the success message', async () => {
+  const { supabase } = await import('../supabaseClient')
+  supabase.auth.signUp.mockResolvedValueOnce({ data: { user: { id: 'u' }, session: null }, error: null })
+  render(<Register />, { wrapper: Wrapper })
+  await pickRole()
+  await fillAndSignUp()
+  expect(await screen.findByText(/Inscription réussie/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Téléphone' }))
+  expect(screen.queryByText(/Inscription réussie/)).not.toBeInTheDocument()
+})
+
+test('register: changing role clears the banner', async () => {
+  const { supabase } = await import('../supabaseClient')
+  supabase.auth.signUp.mockResolvedValueOnce({ data: null, error: { status: 500 } })
+  render(<Register />, { wrapper: Wrapper })
+  await pickRole()
+  await fillAndSignUp()
+  expect(await screen.findByText(i18n.t('errors.server_unavailable'))).toBeInTheDocument()
+  fireEvent.click(screen.getByText(/prestataire — je propose/i).closest('label'))
+  expect(screen.queryByText(i18n.t('errors.server_unavailable'))).not.toBeInTheDocument()
+})
+
+test('register: changing role clears the success message', async () => {
+  const { supabase } = await import('../supabaseClient')
+  supabase.auth.signUp.mockResolvedValueOnce({ data: { user: { id: 'u' }, session: null }, error: null })
+  render(<Register />, { wrapper: Wrapper })
+  await pickRole()
+  await fillAndSignUp()
+  expect(await screen.findByText(/Inscription réussie/)).toBeInTheDocument()
+  fireEvent.click(screen.getByText(/prestataire — je propose/i).closest('label'))
+  expect(screen.queryByText(/Inscription réussie/)).not.toBeInTheDocument()
+})
