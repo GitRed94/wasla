@@ -50,6 +50,14 @@ Open follow-ups:
 On /login and /register every invalid field now gets a red border, `aria-invalid="true"` and its own message directly under it (`<p id="<fieldId>-error" role="alert">`); all empty fields are flagged in one submit, focus moves to the first invalid field, and the error clears when the user types in that field. Server errors stay in the top banner. Verified in a real browser (mobile 390x844 then desktop 1280x800, FR and AR): `docs/testing/2026-12-20-1f2-browser-verification-report.md`.
 Plan: `docs/superpowers/plans/2026-12-20-wasla-1f2-field-validation-ux.md`
 
+### Plan 1F.3 — Live unread badge + stale banner fix ✅ DONE (2026-12-20)
+A live red unread-messages badge (`role="status"`, "9+" above 9, hidden at 0) now sits on the prestataire's "Tableau de bord" nav item and the client's "Messages" nav item, in both the mobile bottom bar and the desktop navbar, updated in realtime without reload. Migration 016 lets the recipient mark messages read; opening a conversation marks incoming messages as read and clears the badge. On /login and /register the server/auth error banner is now cleared when switching between the email and phone tabs. Verified in a real browser: `docs/testing/2026-12-20-1f3-browser-verification-report.md`.
+Plan: `docs/superpowers/plans/2026-12-20-wasla-1f3-unread-badge-and-banner.md`
+Follow-ups:
+- Unread indicator per conversation in the Messages and Dashboard lists.
+- Messages arriving while the browser tab is hidden are marked read immediately (known limitation).
+- Browser/OS push notifications for when the app is closed (Phase 2).
+
 ### Feedback from the user's real-phone test of 1F.1 (2026-12-20)
 - **Firefox mobile, MonProfil**: bottom of the page still cut off, same as before. Not fixed by `dvh`. Revisit at the end (check toolbar position, BottomNav offset, `env(safe-area-inset-bottom)`).
 - **Login/Register validation is not good enough** (FIXED in Plan 1F.2): only a generic "Ce champ est requis" appears above the fields. Needed: red border on each invalid field, and an error message under each field saying which one is missing. To fix before or inside 1G.
