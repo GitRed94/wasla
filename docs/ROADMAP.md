@@ -46,9 +46,13 @@ Open follow-ups:
 - Finding #7 (error when sending a message) not reproduced; most likely Supabase free-tier auto-pause waking the database. Re-check if it recurs on a warm project.
 - Minor: Login `authErrorKey` maps status 0 (network error) to "auth_failed"; some Arabic strings on /register are still French; an error already on screen is not re-translated on language switch.
 
+### Plan 1F.2 — Per-field validation UX ✅ DONE (2026-12-20)
+On /login and /register every invalid field now gets a red border, `aria-invalid="true"` and its own message directly under it (`<p id="<fieldId>-error" role="alert">`); all empty fields are flagged in one submit, focus moves to the first invalid field, and the error clears when the user types in that field. Server errors stay in the top banner. Verified in a real browser (mobile 390x844 then desktop 1280x800, FR and AR): `docs/testing/2026-12-20-1f2-browser-verification-report.md`.
+Plan: `docs/superpowers/plans/2026-12-20-wasla-1f2-field-validation-ux.md`
+
 ### Feedback from the user's real-phone test of 1F.1 (2026-12-20)
 - **Firefox mobile, MonProfil**: bottom of the page still cut off, same as before. Not fixed by `dvh`. Revisit at the end (check toolbar position, BottomNav offset, `env(safe-area-inset-bottom)`).
-- **Login/Register validation is not good enough**: only a generic "Ce champ est requis" appears above the fields. Needed: red border on each invalid field, and an error message under each field saying which one is missing. To fix before or inside 1G.
+- **Login/Register validation is not good enough** (FIXED in Plan 1F.2): only a generic "Ce champ est requis" appears above the fields. Needed: red border on each invalid field, and an error message under each field saying which one is missing. To fix before or inside 1G.
 - **Sign-out placement**: on mobile the sign-out icon is in the top header while the login button sits at bottom right; keep them in the same place. Decide in 1G.
 - **In-app notification when a message arrives** (user is on another screen, e.g. badge or toast on Messages). Fits Phase 2 notifications or 1G.
 - **End of project: write a functional guide** (epics / user stories) with every feature's requirements and the reason behind each rule (e.g. why the password change is collapsed, why current password is asked first).
