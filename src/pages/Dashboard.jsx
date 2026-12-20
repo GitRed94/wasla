@@ -1,10 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Eye } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import Card from '../components/ui/Card'
+import UnreadBadge from '../components/ui/UnreadBadge'
+import { useUnread } from '../context/UnreadContext'
+import { sortConversations } from '../data/conversations'
 
 function formatTime(iso) {
   if (!iso) return ''
@@ -20,7 +23,11 @@ export default function Dashboard() {
   const [views, setViews] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  const { byConversation, version } = useUnread()
+  const requestId = useRef(0)
+
   useEffect(() => {
+    const id = ++requestId.current
     async function fetchData() {
       const [convsResult, profileResult] = await Promise.all([
         supabase
@@ -34,20 +41,14 @@ export default function Dashboard() {
           .eq('id', user.id)
           .single(),
       ])
+      if (id !== requestId.current) return
       setConversations(convsResult.data ?? [])
       setViews(profileResult.data?.views ?? 0)
       setLoading(false)
     }
     fetchData()
-
-    const channel = supabase
-      .channel(`dashboard:${user.id}`)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'conversations', filter: `prestataire_id=eq.${user.id}` }, () => fetchData())
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => fetchData())
-      .subscribe()
-
-    return () => supabase.removeChannel(channel)
-  }, [user.id])
+    return () => { requestId.current++ }
+  }, [user.id, version])
 
   function getLastMsg(msgs) {
     if (!msgs?.length) return null
@@ -75,17 +76,19 @@ export default function Dashboard() {
         <p className="text-center text-gray-500 py-16">{t('dashboard.empty')}</p>
       ) : (
         <ul className="space-y-2">
-          {conversations.map(conv => {
+          {sortConversations(conversations, byConversation).map(conv => {
             const lastMsg = getLastMsg(conv.messages)
+            const unread = byConversation?.[conv.id] ?? 0
             return (
               <li key={conv.id}>
                 <button onClick={() => navigate(`/messages/${conv.id}`)} className="w-full text-left active:scale-95 transition-transform">
                   <Card className="flex items-center gap-3 p-4 border border-gray-200 hover:border-primary hover:shadow-sm">
                     <div className="w-10 h-10 rounded-full bg-surface-muted flex items-center justify-center shrink-0 text-lg">👤</div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-text truncate">{t('dashboard.client_label')}</p>
-                      {lastMsg && <p className="text-sm text-gray-500 truncate">{lastMsg.content}</p>}
+                      <p className={`${unread > 0 ? 'font-semibold' : 'font-medium'} text-text truncate`}>{t('dashboard.client_label')}</p>
+                      {lastMsg && <p className={`text-sm truncate ${unread > 0 ? 'font-semibold text-text' : 'text-gray-500'}`}>{lastMsg.content}</p>}
                     </div>
+                    {unread > 0 && <UnreadBadge count={unread} className="ms-2 shrink-0" />}
                     {lastMsg && <span className="text-xs text-gray-400 shrink-0">{formatTime(lastMsg.created_at)}</span>}
                   </Card>
                 </button>

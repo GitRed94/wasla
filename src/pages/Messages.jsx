@@ -1,9 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import Card from '../components/ui/Card'
+import UnreadBadge from '../components/ui/UnreadBadge'
+import { useUnread } from '../context/UnreadContext'
+import { sortConversations } from '../data/conversations'
 
 function formatTime(iso) {
   if (!iso) return ''
@@ -18,7 +21,11 @@ export default function Messages() {
   const [conversations, setConversations] = useState([])
   const [loading, setLoading] = useState(true)
 
+  const { byConversation, version } = useUnread()
+  const requestId = useRef(0)
+
   useEffect(() => {
+    const id = ++requestId.current
     async function fetchConversations() {
       const { data } = await supabase
         .from('conversations')
@@ -31,11 +38,13 @@ export default function Messages() {
         `)
         .eq('client_id', user.id)
         .order('created_at', { ascending: false })
+      if (id !== requestId.current) return
       setConversations(data ?? [])
       setLoading(false)
     }
     fetchConversations()
-  }, [user.id])
+    return () => { requestId.current++ }
+  }, [user.id, version])
 
   function getLastMsg(msgs) {
     if (!msgs?.length) return null
@@ -52,7 +61,8 @@ export default function Messages() {
         <p className="text-center text-gray-500 py-16">{t('messages.empty')}</p>
       ) : (
         <ul className="space-y-2">
-          {conversations.map(conv => {
+          {sortConversations(conversations, byConversation).map(conv => {
+            const unread = byConversation?.[conv.id] ?? 0
             const presta = conv.prestataire_profiles
             const lastMsg = getLastMsg(conv.messages)
             return (
@@ -65,13 +75,14 @@ export default function Messages() {
                         : '👤'}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-medium text-text truncate">{presta?.display_name ?? '—'}</p>
+                      <p className={`${unread > 0 ? 'font-semibold' : 'font-medium'} text-text truncate`}>{presta?.display_name ?? '—'}</p>
                       {lastMsg && (
-                        <p className="text-sm text-gray-500 truncate">
+                        <p className={`text-sm truncate ${unread > 0 ? 'font-semibold text-text' : 'text-gray-500'}`}>
                           {lastMsg.sender_id === user.id ? `${t('messages.you')}: ` : ''}{lastMsg.content}
                         </p>
                       )}
                     </div>
+                    {unread > 0 && <UnreadBadge count={unread} className="ms-2 shrink-0" />}
                     {lastMsg && <span className="text-xs text-gray-400 shrink-0">{formatTime(lastMsg.created_at)}</span>}
                   </Card>
                 </button>

@@ -35,3 +35,9 @@ test('has a visually hidden label with the real count and no live region', () =>
   expect(label).not.toHaveAttribute('aria-hidden')
   expect(screen.queryByRole('status')).toBeNull()
 })
+
+test('applies a custom className', () => {
+  const { container } = render(<UnreadBadge count={2} className="ms-2" />, { wrapper: Wrapper })
+  expect(container.firstChild).toHaveClass('ms-2')
+  expect(container.firstChild).not.toHaveClass('absolute')
+})
