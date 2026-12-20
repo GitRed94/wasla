@@ -26,25 +26,25 @@ function PrestaRedirect({ children }) {
 export default function App() {
   return (
     <UnreadProvider>
-    <div className="min-h-dvh bg-surface-muted overflow-x-hidden pb-16 sm:pb-0">
-      <ScrollToTop />
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<PrestaRedirect><Home /></PrestaRedirect>} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/search" element={<Search />} />
-        <Route path="/prestataire/:id" element={<PrestaireProfile />} />
-        <Route element={<ProtectedRoute />}>
-          <Route path="/mon-profil" element={<Navigate to="/mon-profil-presta" replace />} />
-          <Route path="/mon-profil-presta" element={<MonProfil />} />
-          <Route path="/mon-profil-client" element={<MonProfilClient />} />
-          <Route path="/dashboard" element={<PrestaRedirect><Dashboard /></PrestaRedirect>} />
-          <Route path="/messages" element={<Messages />} />
-          <Route path="/messages/:id" element={<Conversation />} />
-        </Route>
-      </Routes>
-    </div>
+      <div className="min-h-dvh bg-surface-muted overflow-x-hidden pb-16 sm:pb-0">
+        <ScrollToTop />
+        <Navbar />
+        <Routes>
+          <Route path="/" element={<PrestaRedirect><Home /></PrestaRedirect>} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/search" element={<Search />} />
+          <Route path="/prestataire/:id" element={<PrestaireProfile />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/mon-profil" element={<Navigate to="/mon-profil-presta" replace />} />
+            <Route path="/mon-profil-presta" element={<MonProfil />} />
+            <Route path="/mon-profil-client" element={<MonProfilClient />} />
+            <Route path="/dashboard" element={<PrestaRedirect><Dashboard /></PrestaRedirect>} />
+            <Route path="/messages" element={<Messages />} />
+            <Route path="/messages/:id" element={<Conversation />} />
+          </Route>
+        </Routes>
+      </div>
     </UnreadProvider>
   )
 }

@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   count: 3,
   handlers: [],
   channel: vi.fn(),
+  channelOn: vi.fn(),
   removeChannel: vi.fn(),
   from: vi.fn(),
 }))
@@ -30,6 +31,7 @@ beforeEach(() => {
   h.user = { id: 'u-1' }
   h.count = 3
   h.handlers = []
+  h.channelOn.mockClear()
   h.removeChannel.mockClear()
   h.from.mockReset()
   h.from.mockImplementation(() => ({
@@ -38,7 +40,7 @@ beforeEach(() => {
     }),
   }))
   const ch = {
-    on: vi.fn((_t, _f, cb) => { h.handlers.push(cb); return ch }),
+    on: (...a) => { h.channelOn(...a); h.handlers.push(a[2]); return ch },
     subscribe: vi.fn(() => ch),
   }
   h.channel.mockReset()
@@ -72,5 +74,68 @@ describe('UnreadProvider', () => {
     await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
     unmount()
     expect(h.removeChannel).toHaveBeenCalled()
+  })
+
+  it('keeps the previous count when the query errors', async () => {
+    const { rerender } = render(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
+    h.from.mockImplementation(() => ({
+      select: () => ({ is: () => ({ neq: () => Promise.resolve({ count: null, error: { message: 'x' } }) }) }),
+    }))
+    await act(async () => { h.handlers[0]() })
+    rerender(<UnreadProvider><Consumer /></UnreadProvider>)
+    expect(screen.getByTestId('c').textContent).toBe('3')
+  })
+
+  it('resets to 0 when the user becomes null', async () => {
+    const { rerender } = render(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
+    h.user = null
+    rerender(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('0'))
+  })
+
+  it('useUnread outside a provider returns defaults', async () => {
+    let val
+    function Probe() { val = useUnread(); return null }
+    render(<Probe />)
+    expect(val.count).toBe(0)
+    await expect(val.refresh()).resolves.toBeUndefined()
+  })
+
+  it('registers INSERT and UPDATE handlers that each refresh', async () => {
+    render(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
+    const events = h.channelOn.mock.calls.map((c) => c[1].event)
+    expect(events).toEqual(['INSERT', 'UPDATE'])
+    const calls = h.from.mock.calls.length
+    await act(async () => { h.handlers[0]() })
+    await act(async () => { h.handlers[1]() })
+    expect(h.from.mock.calls.length).toBe(calls + 2)
+  })
+
+  it('ignores an older response resolving after a newer one', async () => {
+    render(<UnreadProvider><Consumer /></UnreadProvider>)
+    await waitFor(() => expect(screen.getByTestId('c').textContent).toBe('3'))
+    const resolvers = []
+    h.from.mockImplementation(() => ({
+      select: () => ({ is: () => ({ neq: () => new Promise((r) => resolvers.push(r)) }) }),
+    }))
+    await act(async () => { h.handlers[0](); h.handlers[1]() })
+    await act(async () => { resolvers[1]({ count: 9, error: null }) })
+    await act(async () => { resolvers[0]({ count: 1, error: null }) })
+    expect(screen.getByTestId('c').textContent).toBe('9')
+  })
+
+  it('ignores a response for a previous user after logout', async () => {
+    let resolveA
+    h.from.mockImplementation(() => ({
+      select: () => ({ is: () => ({ neq: () => new Promise((r) => { resolveA = r }) }) }),
+    }))
+    const { rerender } = render(<UnreadProvider><Consumer /></UnreadProvider>)
+    h.user = null
+    rerender(<UnreadProvider><Consumer /></UnreadProvider>)
+    await act(async () => { resolveA({ count: 7, error: null }) })
+    expect(screen.getByTestId('c').textContent).toBe('0')
   })
 })

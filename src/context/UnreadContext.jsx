@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../supabaseClient'
 import { useAuth } from './AuthContext'
 
@@ -9,33 +9,36 @@ export function UnreadProvider({ children }) {
   const { user } = useAuth()
   const userId = user?.id
   const [count, setCount] = useState(0)
+  const seq = useRef(0)
 
   const refresh = useCallback(async () => {
     if (!userId) return
+    const mySeq = ++seq.current
     try {
       const { count: c, error } = await supabase
         .from('messages')
         .select('id', { count: 'exact', head: true })
         .is('read_at', null)
         .neq('sender_id', userId)
-      if (!error && typeof c === 'number') setCount(c)
+      if (mySeq === seq.current && !error && typeof c === 'number') setCount(c)
     } catch {
       // keep previous count
     }
   }, [userId])
 
   useEffect(() => {
-    if (!userId) {
-      setCount(0)
-      return undefined
-    }
+    setCount(0)
+    if (!userId) return undefined
     refresh()
     const channel = supabase
       .channel(`unread:${userId}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => refresh())
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, () => refresh())
       .subscribe()
-    return () => { supabase.removeChannel(channel) }
+    return () => {
+      seq.current++ // invalidate in-flight requests (user change / unmount)
+      supabase.removeChannel(channel)
+    }
   }, [userId, refresh])
 
   const value = useMemo(() => ({ count, refresh }), [count, refresh])
