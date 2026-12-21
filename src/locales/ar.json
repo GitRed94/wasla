@@ -164,7 +164,18 @@
     "empty": "لا توجد طلبات واردة بعد.",
     "client_label": "عميل",
     "views_label": "مشاهدات الملف",
-    "views": "{{count}} مشاهدة"
+    "views": "{{count}} مشاهدة",
+    "unread_label": "رسائل غير مقروءة",
+    "completeness_label": "اكتمال الملف",
+    "complete_title": "أكمل ملفك الشخصي",
+    "complete_action": "إكمال ملفي",
+    "latest_title": "آخر الطلبات",
+    "see_all": "عرض الكل",
+    "missing_bio": "أضف نبذة تعريفية",
+    "missing_categories": "اختر مهنك",
+    "missing_wilaya": "حدد ولايتك",
+    "missing_avatar": "أضف صورة شخصية",
+    "missing_photos": "أضف صور أعمالك"
   },
   "portfolio": {
     "title": "صور الأعمال",
@@ -198,7 +209,8 @@
     "primary_label": "(رئيسي)",
     "tab_profile": "إعداد ملفي",
     "tab_account": "حسابي",
-    "tab_portfolio": "صور الإنجازات"
+    "tab_portfolio": "صور الإنجازات",
+    "tab_dashboard": "لوحة التحكم"
   },
   "account": {
     "title": "حسابي",

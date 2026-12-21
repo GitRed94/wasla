@@ -1,18 +1,31 @@
+import { useEffect, useRef } from 'react'
+
 export default function Tabs({ items, active, onChange }) {
+  const activeRef = useRef(null)
+
+  useEffect(() => {
+    const el = activeRef.current
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ inline: 'center', block: 'nearest' })
+    }
+  }, [active])
+
   return (
-    <div role="tablist" className="flex border-b border-gray-200 mb-6 overflow-x-auto">
+    <div role="tablist" className="flex gap-2 overflow-x-auto pb-1 mb-6 [scrollbar-width:none]">
       {items.map(item => {
         const isActive = item.key === active
         return (
           <button
             key={item.key}
+            ref={isActive ? activeRef : null}
+            type="button"
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(item.key)}
-            className={`px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
+            className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors ${
               isActive
-                ? 'border-primary text-primary'
-                : 'border-transparent text-gray-500 hover:text-gray-800'
+                ? 'bg-primary text-white'
+                : 'bg-surface-muted text-muted hover:text-text'
             }`}
           >
             {item.label}

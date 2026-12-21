@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabaseClient'
@@ -12,6 +12,9 @@ import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import PasswordChangeForm from '../components/ui/PasswordChangeForm'
 import SignOutButton from '../components/ui/SignOutButton'
+import PrestaDashboardTab from '../components/profile/PrestaDashboardTab'
+
+const TAB_KEYS = ['dashboard', 'profile', 'account', 'portfolio']
 
 const MAX_PHOTOS = 6
 
@@ -21,8 +24,8 @@ function hasIncompatiblePair(selected) {
 
 export default function MonProfil() {
   const { t } = useTranslation()
-  const { user } = useAuth()
-  const navigate = useNavigate()
+  const { user, profile: authProfile, prestaProfileComplete } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
   const fileInputRef = useRef(null)
   const isNewProfileRef = useRef(false)
 
@@ -30,7 +33,16 @@ export default function MonProfil() {
   const [categoriesLocked, setCategoriesLocked] = useState(false)
   const [fieldsLocked, setFieldsLocked] = useState(false)
   const [yearsLocked, setYearsLocked] = useState(false)
-  const [activeTab, setActiveTab] = useState('profile')
+  const [activeTab, setActiveTab] = useState(() => {
+    if (prestaProfileComplete === false) return 'profile'
+    const requested = searchParams.get('tab')
+    return TAB_KEYS.includes(requested) ? requested : 'dashboard'
+  })
+
+  function changeTab(key) {
+    setActiveTab(key)
+    setSearchParams({ tab: key }, { replace: true })
+  }
 
   // Profile fields
   const [displayName, setDisplayName] = useState('')
@@ -148,7 +160,7 @@ export default function MonProfil() {
       window.scrollTo({ top: 0, behavior: 'smooth' })
       if (isNewProfileRef.current) {
         isNewProfileRef.current = false
-        setTimeout(() => { setSuccess(false); navigate('/dashboard') }, 1500)
+        setTimeout(() => { setSuccess(false); changeTab('dashboard') }, 1500)
       } else {
         setTimeout(() => setSuccess(false), 2000)
       }
@@ -213,6 +225,7 @@ export default function MonProfil() {
   const hasNoCategories = !primaryCategory && !categoriesLocked
 
   const TABS = [
+    { key: 'dashboard', label: t('profile_setup.tab_dashboard') },
     { key: 'profile', label: t('profile_setup.tab_profile') },
     { key: 'account', label: t('profile_setup.tab_account') },
     { key: 'portfolio', label: t('profile_setup.tab_portfolio') },
@@ -222,7 +235,11 @@ export default function MonProfil() {
     <main className="max-w-lg mx-auto px-4 py-8">
       <h1 className="text-2xl font-bold text-text mb-6">{t('profile_setup.title')}</h1>
 
-      <Tabs items={TABS} active={activeTab} onChange={setActiveTab} />
+      <Tabs items={TABS} active={activeTab} onChange={changeTab} />
+
+      {activeTab === 'dashboard' && authProfile?.role === 'prestataire' && (
+        <PrestaDashboardTab onGoToProfile={() => changeTab('profile')} />
+      )}
 
       {activeTab === 'profile' && (
         <>

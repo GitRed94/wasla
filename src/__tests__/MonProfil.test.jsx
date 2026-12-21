@@ -52,7 +52,7 @@ vi.mock('../context/AuthContext', () => ({
 
 function Wrapper({ children }) {
   return (
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/mon-profil-presta?tab=profile"]}>
       <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
     </MemoryRouter>
   )

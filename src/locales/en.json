@@ -164,7 +164,18 @@
     "empty": "No requests received yet.",
     "client_label": "Client",
     "views_label": "Profile views",
-    "views": "{{count}} view(s)"
+    "views": "{{count}} view(s)",
+    "unread_label": "Unread messages",
+    "completeness_label": "Profile completed",
+    "complete_title": "Complete your profile",
+    "complete_action": "Complete my profile",
+    "latest_title": "Latest requests",
+    "see_all": "See all",
+    "missing_bio": "Add an introduction",
+    "missing_categories": "Choose your trades",
+    "missing_wilaya": "Set your wilaya",
+    "missing_avatar": "Add a profile photo",
+    "missing_photos": "Add portfolio photos"
   },
   "portfolio": {
     "title": "Work photos",
@@ -198,7 +209,8 @@
     "primary_label": "(primary)",
     "tab_profile": "Set up my profile",
     "tab_account": "My Account",
-    "tab_portfolio": "Portfolio photos"
+    "tab_portfolio": "Portfolio photos",
+    "tab_dashboard": "Dashboard"
   },
   "account": {
     "title": "My Account",
