@@ -1,3 +1,5 @@
+import { MAIN_CATEGORY_KEYS } from './home'
+
 // category key -> basename of the 3D icon files in public/icons3d/
 export const ICON_3D = {
   plombier: 'plombier',
@@ -13,8 +15,8 @@ export const ICON_3D = {
   panneaux_solaires: 'solaire',
 }
 
-// Only these have a 384 px file (the 7 main tiles).
-const HAS_384 = ['plombier', 'electricien', 'climaticien', 'peintre', 'serrurier', 'macon', 'informaticien']
+// Only the main tiles have a 384 px file.
+const HAS_384 = MAIN_CATEGORY_KEYS
 
 export function iconPaths(key) {
   const base = ICON_3D[key]

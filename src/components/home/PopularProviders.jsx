@@ -50,7 +50,7 @@ export default function PopularProviders() {
           <ChevronRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />
         </Link>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {loading
           ? [0, 1, 2].map((i) => <Skeleton key={i} className="aspect-[4/3] w-full" />)
           : rows.map((p, i) => {
@@ -65,7 +65,7 @@ export default function PopularProviders() {
                   <TradeImage categoryKey={key} />
                   <div className="p-3">
                     <h3 className="font-display font-semibold text-text">
-                      {key ? t(`categories.${key}`) : t('home.generic_trade')}
+                      {key ? t(`categories.${key}`, { defaultValue: t('home.generic_trade') }) : t('home.generic_trade')}
                     </h3>
                     <div className="mt-1 flex items-center justify-between gap-2 text-sm">
                       {p.wilaya && (

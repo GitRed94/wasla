@@ -57,3 +57,13 @@ test('buildSearchPath', () => {
 test('buildSearchPath ignores a whitespace-only wilaya', () => {
   expect(buildSearchPath({ query: '', wilaya: '   ', labelOf: frLabel })).toBe('/search')
 })
+
+test.each(["M'Sila", 'Aïn Defla'])('buildSearchPath round-trips wilaya %s', (wilaya) => {
+  const path = buildSearchPath({ query: '', wilaya, labelOf: frLabel })
+  expect(new URLSearchParams(path.split('?')[1]).get('wilaya')).toBe(wilaya)
+})
+
+test.each(['(', '+', '[', '\\', '*'])('matchCategory with regex-special query %s returns null without throwing', (q) => {
+  expect(() => matchCategory(q, frLabel)).not.toThrow()
+  expect(matchCategory(q, frLabel)).toBeNull()
+})

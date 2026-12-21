@@ -87,3 +87,64 @@ test('empty categories renders a generic card', async () => {
   setup()
   expect(await screen.findByText('Prestataire')).toBeInTheDocument()
 })
+
+test('categories null renders the generic title without crashing', async () => {
+  result = { data: [row({ categories: null })], error: null }
+  setup()
+  expect(await screen.findByText('Prestataire')).toBeInTheDocument()
+})
+
+test.each(['pending', null])('badge %s shows no Vérifié pill', async (badge) => {
+  result = { data: [row({ badge })], error: null }
+  setup()
+  await screen.findByText('Plombier')
+  expect(screen.queryByText('Vérifié')).not.toBeInTheDocument()
+})
+
+test('loading state shows 3 skeletons', () => {
+  mockLimit.mockReturnValueOnce(new Promise(() => {}))
+  const { container } = setup()
+  expect(container.querySelectorAll('.animate-pulse')).toHaveLength(3)
+})
+
+test('cards 4-6 are hidden below lg, cards 1-3 are not', async () => {
+  result = { data: Array.from({ length: 6 }, (_, i) => row({ id: `c${i}` })), error: null }
+  setup()
+  await screen.findAllByText('Plombier')
+  const cards = screen.getAllByRole('link').filter((l) => l.getAttribute('href')?.startsWith('/prestataire/'))
+  expect(cards).toHaveLength(6)
+  cards.forEach((c, i) => {
+    if (i < 3) expect(c.classList.contains('hidden')).toBe(false)
+    else expect(c.classList.contains('hidden') && c.classList.contains('lg:block')).toBe(true)
+  })
+})
+
+test('unknown category key shows the generic title, not the raw key', async () => {
+  result = { data: [row({ categories: ['zzz_unknown'] })], error: null }
+  setup()
+  expect(await screen.findByText('Prestataire')).toBeInTheDocument()
+  expect(screen.queryByText(/zzz_unknown/)).not.toBeInTheDocument()
+})
+
+test('grid uses 3 columns from sm so three cards fill one row', async () => {
+  result = { data: [row({})], error: null }
+  const { container } = setup()
+  await screen.findByText('Plombier')
+  const grid = container.querySelector('.grid')
+  expect(grid.className).toContain('sm:grid-cols-3')
+  expect(grid.className).not.toContain('sm:grid-cols-2')
+})
+
+test('unmount before the promise resolves does not throw or warn', async () => {
+  let resolve
+  mockLimit.mockReturnValueOnce(new Promise((r) => { resolve = r }))
+  const err = vi.spyOn(console, 'error').mockImplementation(() => {})
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const { unmount } = setup()
+  unmount()
+  resolve({ data: [row({})], error: null })
+  await new Promise((r) => setTimeout(r, 0))
+  expect(err).not.toHaveBeenCalled()
+  expect(warn).not.toHaveBeenCalled()
+  err.mockRestore(); warn.mockRestore()
+})
