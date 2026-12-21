@@ -150,7 +150,12 @@
     "type_message": "Type a message...",
     "send": "Send",
     "you": "You",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "empty_title": "No conversations yet",
+    "empty_client": "Contact a provider to start a conversation.",
+    "empty_client_action": "Find a provider",
+    "empty_presta": "Your conversations with clients will show up here.",
+    "unknown_provider": "Provider"
   },
   "dashboard": {
     "title": "Dashboard",

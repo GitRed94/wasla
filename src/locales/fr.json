@@ -150,7 +150,12 @@
     "type_message": "Écrire un message...",
     "send": "Envoyer",
     "you": "Vous",
-    "loading": "Chargement..."
+    "loading": "Chargement...",
+    "empty_title": "Aucune conversation",
+    "empty_client": "Contactez un prestataire pour démarrer une conversation.",
+    "empty_client_action": "Trouver un prestataire",
+    "empty_presta": "Vos conversations avec les clients apparaîtront ici.",
+    "unknown_provider": "Prestataire"
   },
   "dashboard": {
     "title": "Tableau de bord",

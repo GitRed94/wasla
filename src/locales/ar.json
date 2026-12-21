@@ -150,7 +150,12 @@
     "type_message": "اكتب رسالة...",
     "send": "إرسال",
     "you": "أنت",
-    "loading": "جارٍ التحميل..."
+    "loading": "جارٍ التحميل...",
+    "empty_title": "لا توجد محادثات بعد",
+    "empty_client": "تواصل مع مزوّد خدمة لبدء محادثة.",
+    "empty_client_action": "ابحث عن مزوّد خدمة",
+    "empty_presta": "ستظهر هنا محادثاتك مع العملاء.",
+    "unknown_provider": "مزوّد الخدمة"
   },
   "dashboard": {
     "title": "لوحة التحكم",
