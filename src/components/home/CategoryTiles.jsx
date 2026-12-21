@@ -1,7 +1,6 @@
 import { forwardRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowRight } from 'lucide-react'
 import { MAIN_CATEGORY_KEYS, getOtherCategories } from '../../data/home'
 import { iconPaths } from '../../data/categoryIcons'
 import CategoryIcon from '../ui/CategoryIcon'
@@ -58,12 +57,6 @@ const CategoryTiles = forwardRef(function CategoryTiles({ onOpenAll }, otherRef)
           </span>
           <span className="relative z-10 mt-1 text-[13px] max-[359px]:text-xs font-medium text-primary">
             {t('home.other_count', { count: others.length })}
-          </span>
-          <span
-            className="absolute start-4 bottom-4 max-[359px]:start-3 max-[359px]:bottom-3 z-10 grid size-8 place-items-center rounded-full bg-primary text-white"
-            aria-hidden="true"
-          >
-            <ArrowRight className="size-4.5 rtl:rotate-180" aria-hidden="true" />
           </span>
           <span className="absolute end-1.5 bottom-1.5 grid grid-cols-2" aria-hidden="true">
             {mosaic.map((c) => (
