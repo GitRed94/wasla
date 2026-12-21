@@ -39,11 +39,32 @@
     "server_unavailable": "Le service est momentanément indisponible. Réessayez dans une minute.",
     "password_rules_unmet": "Le mot de passe ne respecte pas toutes les règles."
   },
+  "common": {
+    "back": "Retour"
+  },
+  "clusters": {
+    "plomberie": "Plomberie",
+    "electricite": "Électricité",
+    "froid": "Climatisation & Froid",
+    "gros_oeuvre": "Gros œuvre",
+    "finitions": "Finitions",
+    "securite": "Sécurité électronique",
+    "equipements": "Équipements",
+    "informatique": "Informatique"
+  },
   "home": {
-    "greeting": "Bonjour 👋",
-    "hero_title": "Trouvez le bon prestataire près de chez vous",
-    "hero_subtitle": "Plombiers, électriciens, peintres et plus — vérifiés et disponibles.",
-    "search_placeholder": "Quelle prestation recherchez-vous ?"
+    "search_placeholder": "Rechercher un service...",
+    "popular_title": "Prestataires populaires",
+    "see_all": "Voir tout",
+    "verified": "Vérifié",
+    "generic_trade": "Prestataire",
+    "heading": "De quoi avez-vous besoin ?",
+    "explore": "Explorer les catégories",
+    "other": "Autres",
+    "other_count": "{{count}} autres métiers",
+    "all_categories_title": "Toutes les catégories",
+    "close": "Fermer",
+    "ambiance_caption": "Réparation et entretien"
   },
   "categories": {
     "plombier": "Plombier",
@@ -112,7 +133,7 @@
     "no_reviews": "Aucun avis pour le moment.",
     "badge_unverified": "Non vérifié",
     "badge_verified": "Vérifié ✓",
-    "badge_trusted": "Fiable ⭐",
+    "badge_trusted": "Fiable",
     "years_exp": "{{count}} an(s) d'expérience",
     "loading": "Chargement...",
     "not_found": "Profil introuvable."
@@ -191,5 +212,8 @@
     "rule_digit": "Un chiffre",
     "rule_special_char": "Un caractère spécial",
     "no_email": "Le changement de mot de passe n'est pas disponible pour les comptes créés par téléphone."
+  },
+  "lang": {
+    "menu_label": "Langue"
   }
 }

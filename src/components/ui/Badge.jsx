@@ -2,7 +2,7 @@ const TONES = {
   gray: 'bg-gray-100 text-gray-600',
   blue: 'bg-blue-100 text-primary',
   amber: 'bg-amber-100 text-amber-700',
-  green: 'bg-green-100 text-secondary',
+  green: 'bg-ok-bg text-ok',
 }
 
 export default function Badge({ tone = 'gray', className = '', children }) {

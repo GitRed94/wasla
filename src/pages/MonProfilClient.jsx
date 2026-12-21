@@ -83,7 +83,7 @@ export default function MonProfilClient() {
     }
   }
 
-  if (fetching) return <div className="p-8 text-center text-gray-400">{t('profile_setup.loading')}</div>
+  if (fetching) return <div className="p-8 text-center text-muted">{t('profile_setup.loading')}</div>
 
   const TABS = [
     { key: 'profile', label: t('profile_setup.tab_profile') },
@@ -99,7 +99,7 @@ export default function MonProfilClient() {
       {activeTab === 'profile' && (
         <>
           {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
-          {success && <p className="text-secondary text-sm mb-4 font-medium">Changements sauvegardés ✓</p>}
+          {success && <p className="text-ok text-sm mb-4 font-medium">Changements sauvegardés ✓</p>}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
@@ -147,7 +147,7 @@ export default function MonProfilClient() {
                 onChange={e => setPhone(e.target.value)}
                 className="w-full border border-gray-300 bg-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
-              <p className="text-xs text-gray-400 mt-1">{t('client_profile.phone_privacy')}</p>
+              <p className="text-xs text-muted mt-1">{t('client_profile.phone_privacy')}</p>
             </div>
 
             <Button type="submit" loading={loading}>
@@ -162,11 +162,11 @@ export default function MonProfilClient() {
           <Card className="p-5">
             <div className="mb-5">
               <p className="text-sm font-medium text-gray-700 mb-1">{t('account.email_label')}</p>
-              <p className="text-sm text-gray-500 bg-surface-muted border border-gray-200 rounded-lg px-3 py-2">{user.email ?? user.phone ?? '—'}</p>
+              <p className="text-sm text-muted bg-surface-muted border border-gray-200 rounded-lg px-3 py-2">{user.email ?? user.phone ?? '—'}</p>
             </div>
             {user.email
               ? <PasswordChangeForm userEmail={user.email} />
-              : <p className="text-sm text-gray-500">{t('account.no_email')}</p>
+              : <p className="text-sm text-muted">{t('account.no_email')}</p>
             }
           </Card>
 

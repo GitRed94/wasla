@@ -82,7 +82,10 @@ Follow-ups:
 - **End of project: write a functional guide** (epics / user stories) with every feature's requirements and the reason behind each rule (e.g. why the password change is collapsed, why current password is asked first).
 - Items 4, 5, 6 and 7 of the original findings confirmed OK on the phone.
 
-### Plan 1G — Visual Redesign ("explosive" look) ⏳ NEXT
+### Plan 1G — Visual Redesign ("explosive" look) ⏳ IN PROGRESS (pilot: home page built on `feat/1g-home-pilot`, not merged)
+**Pilot: home page** — done on the branch (guest browser check in `docs/testing/2026-12-21-1g-home-browser-verification-report.md`, 308 tests, build OK): new palette tokens, tinted header with new logo, language menu (FR/AR/EN, RTL), search + wilaya hero, 7 category tiles with 3D icons + "Autres" dialog (19 categories), popular providers (trade + wilaya, no names), ambiance panel, bottom tab pill.
+Follow-ups: decide header colour; confirm palette and tile style; real images via `docs/design/1g-home/image-prompts.md` (placeholders today); 8 remaining 3D icons; native-speaker review of Arabic strings; other pages' layouts (Search, profile, auth, dashboard); migration 017 recorded but not applied; fix should-fix items from the report (html `lang`/`dir` at first load, header/content alignment on desktop, 320 px header and "Autres" tightness, low-contrast grey text); logged-in checks on a real phone.
+Original plan below.
 Goal: make the app more vivid and enjoyable — stronger colours, more satisfying buttons, livelier animations — while staying trustworthy (open question: how far to move from 1F's "subtle, minimal" brief).
 Approach — design A/B testing before any app-wide rollout:
 1. Generate 2–3 design directions with the `ui-ux-pro-max` skills (palette, fonts, button style, motion level).

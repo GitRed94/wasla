@@ -208,7 +208,7 @@ export default function MonProfil() {
     }
   }
 
-  if (fetching) return <div className="p-8 text-center text-gray-400">{t('profile_setup.loading')}</div>
+  if (fetching) return <div className="p-8 text-center text-muted">{t('profile_setup.loading')}</div>
 
   const hasNoCategories = !primaryCategory && !categoriesLocked
 
@@ -233,7 +233,7 @@ export default function MonProfil() {
           )}
 
           {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
-          {success && <p className="text-secondary text-sm mb-4 font-medium">Changements sauvegardés ✓</p>}
+          {success && <p className="text-ok text-sm mb-4 font-medium">Changements sauvegardés ✓</p>}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
@@ -254,14 +254,14 @@ export default function MonProfil() {
             <div>
               <p className="block text-sm font-medium text-gray-700 mb-1">{t('profile_setup.wilaya')}</p>
               <p className="flex items-center gap-2 text-sm text-gray-700 bg-surface-muted border border-gray-200 rounded-lg px-3 py-2">
-                <Lock size={14} className="text-gray-400 shrink-0" aria-hidden="true" />
+                <Lock size={14} className="text-muted shrink-0" aria-hidden="true" />
                 <span>{wilaya}</span>
               </p>
             </div>
             <div>
               <p className="block text-sm font-medium text-gray-700 mb-1">{t('profile_setup.commune')}</p>
               <p className="flex items-center gap-2 text-sm text-gray-700 bg-surface-muted border border-gray-200 rounded-lg px-3 py-2">
-                <Lock size={14} className="text-gray-400 shrink-0" aria-hidden="true" />
+                <Lock size={14} className="text-muted shrink-0" aria-hidden="true" />
                 <span>{commune}</span>
               </p>
             </div>
@@ -293,7 +293,7 @@ export default function MonProfil() {
             <div>
               <p className="block text-sm font-medium text-gray-700 mb-1">{t('profile_setup.years_exp')}</p>
               <p className="flex items-center gap-2 text-sm text-gray-700 bg-surface-muted border border-gray-200 rounded-lg px-3 py-2">
-                <Lock size={14} className="text-gray-400 shrink-0" aria-hidden="true" />
+                <Lock size={14} className="text-muted shrink-0" aria-hidden="true" />
                 <span>{yearsExp}</span>
               </p>
             </div>
@@ -318,7 +318,7 @@ export default function MonProfil() {
             )}
 
             {(fieldsLocked || yearsLocked) && (
-              <p className="text-xs text-gray-400 -mt-3">{t('profile_setup.location_locked')}</p>
+              <p className="text-xs text-muted -mt-3">{t('profile_setup.location_locked')}</p>
             )}
 
             {categoriesLocked ? (
@@ -335,7 +335,7 @@ export default function MonProfil() {
                     )
                   })}
                 </div>
-                <p className="text-xs text-gray-400">{t('profile_setup.categories_locked')}</p>
+                <p className="text-xs text-muted">{t('profile_setup.categories_locked')}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -419,11 +419,11 @@ export default function MonProfil() {
           <Card className="p-5">
             <div className="mb-5">
               <p className="text-sm font-medium text-gray-700 mb-1">{t('account.email_label')}</p>
-              <p className="text-sm text-gray-500 bg-surface-muted border border-gray-200 rounded-lg px-3 py-2">{user.email ?? user.phone ?? '—'}</p>
+              <p className="text-sm text-muted bg-surface-muted border border-gray-200 rounded-lg px-3 py-2">{user.email ?? user.phone ?? '—'}</p>
             </div>
             {user.email
               ? <PasswordChangeForm userEmail={user.email} />
-              : <p className="text-sm text-gray-500">{t('account.no_email')}</p>
+              : <p className="text-sm text-muted">{t('account.no_email')}</p>
             }
           </Card>
 
@@ -435,7 +435,7 @@ export default function MonProfil() {
 
       {activeTab === 'portfolio' && (
         <section>
-          <p className="text-xs text-gray-400 mb-4">{t('portfolio.disclaimer')}</p>
+          <p className="text-xs text-muted mb-4">{t('portfolio.disclaimer')}</p>
 
           {photos.length > 0 && (
             <div className="grid grid-cols-2 gap-3 mb-4">
@@ -476,7 +476,7 @@ export default function MonProfil() {
               </label>
             </div>
           ) : (
-            <p className="text-sm text-gray-400">{t('portfolio.max_reached')}</p>
+            <p className="text-sm text-muted">{t('portfolio.max_reached')}</p>
           )}
         </section>
       )}

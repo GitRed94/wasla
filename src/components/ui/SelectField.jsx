@@ -86,11 +86,11 @@ export default function SelectField({ value, onChange, placeholder, options, cla
         onClick={() => setOpen(o => !o)}
         className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 bg-white rounded-lg text-sm text-left border ${invalid ? 'border-red-500' : 'border-gray-200'}`}
       >
-        <span className={`truncate ${selected ? 'text-gray-800' : 'text-gray-400'}`}>
+        <span className={`truncate ${selected ? 'text-gray-800' : 'text-muted'}`}>
           {selected ? selected.label : placeholder}
         </span>
         <svg
-          className={`w-4 h-4 shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`}
           viewBox="0 0 20 20" fill="currentColor"
         >
           <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
@@ -118,13 +118,13 @@ export default function SelectField({ value, onChange, placeholder, options, cla
                 aria-selected={!value}
                 onClick={() => { onChange(''); setOpen(false); setSearch('') }}
                 onKeyDown={e => handleItemKeyDown(e, '')}
-                className={`px-3 py-2 text-sm cursor-pointer hover:bg-blue-50 focus:bg-blue-50 focus:outline-none ${!value ? 'text-primary font-medium' : 'text-gray-400'}`}
+                className={`px-3 py-2 text-sm cursor-pointer hover:bg-blue-50 focus:bg-blue-50 focus:outline-none ${!value ? 'text-primary font-medium' : 'text-muted'}`}
               >
                 {placeholder}
               </li>
             )}
             {filtered.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-gray-400">Aucun résultat</li>
+              <li className="px-3 py-2 text-sm text-muted">Aucun résultat</li>
             ) : (
               filtered.map(o => (
                 <li

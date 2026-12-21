@@ -39,11 +39,32 @@
     "server_unavailable": "The service is temporarily unavailable. Please try again in a minute.",
     "password_rules_unmet": "The password does not meet all the rules."
   },
+  "common": {
+    "back": "Back"
+  },
+  "clusters": {
+    "plomberie": "Plumbing",
+    "electricite": "Electrical",
+    "froid": "Air conditioning & Cooling",
+    "gros_oeuvre": "Structural work",
+    "finitions": "Finishing",
+    "securite": "Electronic security",
+    "equipements": "Equipment",
+    "informatique": "IT"
+  },
   "home": {
-    "greeting": "Hello 👋",
-    "hero_title": "Find the right professional near you",
-    "hero_subtitle": "Plumbers, electricians, painters and more — verified and available.",
-    "search_placeholder": "What service are you looking for?"
+    "search_placeholder": "Search for a service...",
+    "popular_title": "Popular providers",
+    "see_all": "See all",
+    "verified": "Verified",
+    "generic_trade": "Provider",
+    "heading": "What do you need?",
+    "explore": "Explore categories",
+    "other": "More",
+    "other_count": "{{count}} more trades",
+    "all_categories_title": "All categories",
+    "close": "Close",
+    "ambiance_caption": "Repair and maintenance"
   },
   "categories": {
     "plombier": "Plumber",
@@ -112,7 +133,7 @@
     "no_reviews": "No reviews yet.",
     "badge_unverified": "Unverified",
     "badge_verified": "Verified ✓",
-    "badge_trusted": "Trusted ⭐",
+    "badge_trusted": "Trusted",
     "years_exp": "{{count}} year(s) experience",
     "loading": "Loading...",
     "not_found": "Profile not found."
@@ -191,5 +212,8 @@
     "rule_digit": "One number",
     "rule_special_char": "One special character",
     "no_email": "Password change isn't available for accounts created by phone."
+  },
+  "lang": {
+    "menu_label": "Language"
   }
 }

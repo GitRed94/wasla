@@ -39,11 +39,32 @@
     "server_unavailable": "الخدمة غير متاحة مؤقتًا. حاول مرة أخرى بعد دقيقة.",
     "password_rules_unmet": "كلمة المرور لا تستوفي جميع القواعد."
   },
+  "common": {
+    "back": "رجوع"
+  },
+  "clusters": {
+    "plomberie": "السباكة",
+    "electricite": "الكهرباء",
+    "froid": "التكييف والتبريد",
+    "gros_oeuvre": "الأشغال الكبرى",
+    "finitions": "التشطيبات",
+    "securite": "الأمن الإلكتروني",
+    "equipements": "التجهيزات",
+    "informatique": "المعلوماتية"
+  },
   "home": {
-    "greeting": "مرحباً 👋",
-    "hero_title": "اعثر على مزود الخدمة المناسب بالقرب منك",
-    "hero_subtitle": "سبّاكون، كهربائيون، دهّانون والمزيد — موثّقون ومتاحون.",
-    "search_placeholder": "ما الخدمة التي تبحث عنها؟"
+    "search_placeholder": "ابحث عن خدمة...",
+    "popular_title": "مقدّمو الخدمات الأكثر شعبية",
+    "see_all": "عرض الكل",
+    "verified": "موثّق",
+    "generic_trade": "مقدّم خدمة",
+    "heading": "ما الذي تحتاجه؟",
+    "explore": "استكشف الفئات",
+    "other": "أخرى",
+    "other_count": "{{count}} مهنة أخرى",
+    "all_categories_title": "كل الفئات",
+    "close": "إغلاق",
+    "ambiance_caption": "إصلاح وصيانة"
   },
   "categories": {
     "plombier": "سبّاك",
@@ -112,7 +133,7 @@
     "no_reviews": "لا توجد تقييمات بعد.",
     "badge_unverified": "غير موثّق",
     "badge_verified": "موثّق ✓",
-    "badge_trusted": "موثوق ⭐",
+    "badge_trusted": "موثوق",
     "years_exp": "{{count}} سنة خبرة",
     "loading": "جارٍ التحميل...",
     "not_found": "الملف غير موجود."
@@ -191,5 +212,8 @@
     "rule_digit": "رقم واحد",
     "rule_special_char": "رمز خاص واحد",
     "no_email": "تغيير كلمة المرور غير متاح للحسابات التي تم إنشاؤها عبر الهاتف."
+  },
+  "lang": {
+    "menu_label": "اللغة"
   }
 }

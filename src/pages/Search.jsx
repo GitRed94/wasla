@@ -53,8 +53,8 @@ export default function Search() {
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-6">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 mb-4">
-        <ArrowLeft size={16} /> Retour
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-muted hover:text-gray-800 mb-4">
+        <ArrowLeft size={16} /> {t('common.back')}
       </button>
 
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
@@ -81,7 +81,7 @@ export default function Search() {
           {[1, 2, 3].map(n => <Skeleton key={n} className="h-36" />)}
         </div>
       ) : results.length === 0 ? (
-        <p className="text-center text-gray-500 py-16">{t('search.no_results')}</p>
+        <p className="text-center text-muted py-16">{t('search.no_results')}</p>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
           {results.map(p => <PrestaCard key={p.id} {...p} />)}
