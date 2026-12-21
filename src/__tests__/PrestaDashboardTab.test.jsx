@@ -8,6 +8,7 @@ import PrestaDashboardTab from '../components/profile/PrestaDashboardTab'
 const state = vi.hoisted(() => ({
   profile: { views: 42, bio: 'Hello', categories: ['plomberie'], wilaya: 'Alger', avatar_url: null },
   photoCount: 0,
+  photoError: null,
   rows: [],
   maybeSingle: null,
   unread: { count: 7 },
@@ -30,7 +31,7 @@ vi.mock('../supabaseClient', () => ({
       if (table === 'prestataire_profiles') {
         return { select: () => ({ eq: () => ({ maybeSingle: state.maybeSingle }) }) }
       }
-      return { select: () => ({ eq: () => Promise.resolve({ count: state.photoCount, error: null }) }) }
+      return { select: () => ({ eq: () => Promise.resolve({ count: state.photoError ? null : state.photoCount, error: state.photoError }) }) }
     }),
   },
 }))
@@ -55,6 +56,7 @@ beforeEach(() => {
   mockNavigate.mockClear()
   state.rows = []
   state.photoCount = 0
+  state.photoError = null
   state.unread = { count: 7 }
   state.maybeSingle = vi.fn().mockImplementation(() => Promise.resolve({ data: state.profile, error: null }))
 })
@@ -101,10 +103,16 @@ test('empty state without conversations', async () => {
 })
 
 test('uses maybeSingle and a null row gives 0 views without throwing', async () => {
-  state.profile = state.profile
   state.maybeSingle = vi.fn().mockResolvedValue({ data: null, error: null })
   setup()
   await waitFor(() => expect(state.maybeSingle).toHaveBeenCalled())
   expect(await screen.findByText('0 %')).toBeInTheDocument()
   expect(screen.getByText('0')).toBeInTheDocument()
+})
+
+test('a failing photo-count query shows the profile without crashing', async () => {
+  state.photoError = { message: 'boom' }
+  setup()
+  expect(await screen.findByText('42')).toBeInTheDocument()
+  expect(screen.getByText('Ajouter des photos de réalisations')).toBeInTheDocument()
 })

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabaseClient'
@@ -33,14 +33,22 @@ export default function MonProfil() {
   const [categoriesLocked, setCategoriesLocked] = useState(false)
   const [fieldsLocked, setFieldsLocked] = useState(false)
   const [yearsLocked, setYearsLocked] = useState(false)
-  const [activeTab, setActiveTab] = useState(() => {
-    if (prestaProfileComplete === false) return 'profile'
-    const requested = searchParams.get('tab')
-    return TAB_KEYS.includes(requested) ? requested : 'dashboard'
-  })
+  // The tab the user picked by hand; null means "decide from the URL and the profile state".
+  const [pickedTab, setPickedTab] = useState(null)
+  const requestedTab = searchParams.get('tab')
+  const incomplete = prestaProfileComplete === false
+  const activeTab = pickedTab
+    ?? (incomplete ? 'profile' : (TAB_KEYS.includes(requestedTab) ? requestedTab : 'dashboard'))
+
+  // An incomplete profile always lands on Configurer: also correct a stale ?tab= in the URL.
+  useEffect(() => {
+    if (incomplete && pickedTab === null && requestedTab !== null && requestedTab !== 'profile') {
+      setSearchParams({ tab: 'profile' }, { replace: true })
+    }
+  }, [incomplete, pickedTab, requestedTab, setSearchParams])
 
   function changeTab(key) {
-    setActiveTab(key)
+    setPickedTab(key)
     setSearchParams({ tab: key }, { replace: true })
   }
 
@@ -220,7 +228,8 @@ export default function MonProfil() {
     }
   }
 
-  if (fetching) return <div className="p-8 text-center text-muted">{t('profile_setup.loading')}</div>
+  if (authProfile && authProfile.role !== 'prestataire') return <Navigate to="/mon-profil-client" replace />
+  if (fetching || prestaProfileComplete === null) return <div className="p-8 text-center text-muted">{t('profile_setup.loading')}</div>
 
   const hasNoCategories = !primaryCategory && !categoriesLocked
 
@@ -233,7 +242,7 @@ export default function MonProfil() {
 
   return (
     <main className="max-w-lg mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-text mb-6">{t('profile_setup.title')}</h1>
+      <h1 className="text-2xl font-bold text-text mb-6">{t('nav.my_profile')}</h1>
 
       <Tabs items={TABS} active={activeTab} onChange={changeTab} />
 
