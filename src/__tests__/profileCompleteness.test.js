@@ -21,4 +21,12 @@ describe('computeCompleteness', () => {
     expect(r.percent).toBe(60)
     expect(r.missing).toEqual(['avatar', 'photos'])
   })
+  it('tolerates null input and nullish fields', () => {
+    expect(computeCompleteness(null).percent).toBe(0)
+    expect(computeCompleteness({ categories: null, photoCount: undefined }).percent).toBe(0)
+  })
+  it('whitespace-only wilaya or bio is missing', () => {
+    expect(computeCompleteness({ wilaya: '   ', bio: ' \n' }).missing).toEqual(
+      ['bio', 'categories', 'wilaya', 'avatar', 'photos'])
+  })
 })

@@ -1,3 +1,12 @@
+function fmt(lang, opts) {
+  const tag = typeof lang === 'string' ? lang.replace(/_/g, '-') : undefined
+  try {
+    return new Intl.DateTimeFormat(tag || undefined, opts)
+  } catch {
+    return new Intl.DateTimeFormat(undefined, opts)
+  }
+}
+
 function toDate(iso) {
   if (!iso) return null
   const d = new Date(iso)
@@ -7,13 +16,13 @@ function toDate(iso) {
 export function formatShortDate(iso, lang) {
   const d = toDate(iso)
   if (!d) return ''
-  return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' }).format(d)
+  return fmt(lang, { day: 'numeric', month: 'short' }).format(d)
 }
 
 export function formatTime(iso, lang) {
   const d = toDate(iso)
   if (!d) return ''
-  return new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit', hour12: false }).format(d)
+  return fmt(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d)
 }
 
 export function dayKey(iso) {
@@ -31,7 +40,7 @@ export function formatRelative(iso, lang, now = new Date()) {
   const startOf = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime()
   const days = Math.round((startOf(now) - startOf(d)) / 86400000)
   if (days >= 0 && days <= 6) {
-    return new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(d)
+    return fmt(lang, { weekday: 'short' }).format(d)
   }
   return formatShortDate(iso, lang)
 }

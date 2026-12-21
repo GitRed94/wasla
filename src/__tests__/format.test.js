@@ -32,4 +32,32 @@ describe('format helpers', () => {
     expect(dayKey(a)).toBe('2026-12-21')
     expect(dayKey(null)).toBe('')
   })
+
+  it('formatTime uses h23 at midnight', () => {
+    const d = new Date(2026, 11, 21, 0, 5).toISOString()
+    expect(formatTime(d, 'en')).toBe('00:05')
+    expect(formatTime(d, 'fr')).toBe('00:05')
+    const ar = formatTime(d, 'ar')
+    expect(ar).toHaveLength(5)
+    expect(ar[2]).toBe(':')
+    expect(ar.replace(':', '')).toMatch(/^\p{Nd}{4}$/u)
+  })
+  it('formatRelative boundaries', () => {
+    const now = new Date(2026, 11, 21, 15, 0)
+    const at = (day, h = 9) => new Date(2026, 11, day, h, 0).toISOString()
+    expect(formatRelative(at(20), 'en', now)).toMatch(/^[A-Za-z]+\.?$/)
+    expect(formatRelative(at(15), 'en', now)).toMatch(/^[A-Za-z]+\.?$/)
+    expect(formatRelative(at(14), 'en', now)).toBe(formatShortDate(at(14), 'en'))
+  })
+  it('formatRelative day rollover', () => {
+    const now = new Date(2026, 11, 21, 0, 30)
+    const r = formatRelative(new Date(2026, 11, 20, 23, 30).toISOString(), 'en', now)
+    expect(r).not.toMatch(/\d/)
+  })
+  it('malformed lang does not throw', () => {
+    const iso = '2026-12-21T10:00:00Z'
+    expect(() => formatShortDate(iso, '')).not.toThrow()
+    expect(() => formatTime(iso, 'fr_FR')).not.toThrow()
+    expect(() => formatRelative(iso, 'zz--bad', new Date())).not.toThrow()
+  })
 })
