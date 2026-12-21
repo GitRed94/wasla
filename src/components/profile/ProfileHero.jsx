@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { MapPin, BadgeCheck } from 'lucide-react'
+import { MapPin, BadgeCheck, Wrench } from 'lucide-react'
 import TradeImage from '../home/TradeImage'
 import CategoryIcon from '../ui/CategoryIcon'
 
@@ -12,8 +12,14 @@ export default function ProfileHero({ profile }) {
 
   return (
     <section>
-      <div data-testid="profile-hero-image" className="aspect-[16/7] overflow-hidden rounded-b-3xl lg:rounded-3xl bg-header">
-        <TradeImage categoryKey={categories[0]} className="!aspect-auto h-full" />
+      <div data-testid="profile-hero-image" data-category={categories[0] ?? 'none'} className="aspect-[16/7] overflow-hidden rounded-b-3xl lg:rounded-3xl bg-header">
+        {categories[0]
+            ? <TradeImage categoryKey={categories[0]} className="!aspect-auto h-full" />
+            : (
+              <div data-testid="hero-placeholder" className="h-full w-full flex items-center justify-center">
+                <Wrench className="size-16 text-primary" aria-hidden="true" strokeWidth={1.5} />
+              </div>
+            )}
       </div>
       <div className="px-4 lg:px-0">
         <div

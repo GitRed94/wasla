@@ -44,11 +44,19 @@ test('initial letter avatar without avatar_url, image with it', () => {
 
 test('renders with no categories, bio, or experience', () => {
   r({ categories: [], bio: null, years_experience: null })
-  expect(screen.getByTestId('profile-hero-image')).toBeInTheDocument()
   expect(screen.queryByText('Bio ici')).not.toBeInTheDocument()
 })
 
-test('hero band has a trade image slot for the first category', () => {
+test('band shows the first trade scene', () => {
   r({})
-  expect(screen.getByTestId('profile-hero-image')).toBeInTheDocument()
+  expect(screen.getByTestId('profile-hero-image')).toHaveAttribute('data-category', 'electricien')
+  expect(screen.getByTestId('scene-electricien')).toBeInTheDocument()
+  expect(screen.queryByTestId('hero-placeholder')).not.toBeInTheDocument()
+})
+
+test.each([[[]], [null]])('band shows the generic placeholder when categories=%j', (cats) => {
+  r({ categories: cats })
+  expect(screen.getByTestId('profile-hero-image')).toHaveAttribute('data-category', 'none')
+  expect(screen.getByTestId('hero-placeholder')).toBeInTheDocument()
+  expect(screen.queryByTestId('scene-electricien')).not.toBeInTheDocument()
 })

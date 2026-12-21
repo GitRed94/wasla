@@ -52,3 +52,13 @@ test('dates are localized in Arabic', async () => {
   const item = await screen.findByTestId('review-item')
   expect(item.querySelector('time').textContent).not.toMatch(/[A-Za-z]/)
 })
+
+test('null or out-of-range ratings do not skew the average', async () => {
+  result = { data: [
+    { id: 'a', rating: 4, comment: 'x', created_at: '2026-12-01T10:00:00Z' },
+    { id: 'b', rating: null, comment: 'y', created_at: '2026-11-01T10:00:00Z' },
+    { id: 'c', rating: 9, comment: 'z', created_at: '2026-10-01T10:00:00Z' },
+  ], error: null }
+  r()
+  await waitFor(() => expect(screen.getByText(/4[.,]0 .* 1 avis/)).toBeInTheDocument())
+})

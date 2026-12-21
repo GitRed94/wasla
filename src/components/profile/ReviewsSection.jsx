@@ -40,8 +40,9 @@ export default function ReviewsSection({ prestataireId }) {
     return () => { cancelled = true }
   }, [prestataireId])
 
-  const avg = reviews.length
-    ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+  const rated = reviews.filter((r) => Number.isFinite(r.rating) && r.rating >= 1 && r.rating <= 5)
+  const avg = rated.length
+    ? (rated.reduce((sum, r) => sum + r.rating, 0) / rated.length).toFixed(1)
     : null
 
   return (
@@ -53,7 +54,9 @@ export default function ReviewsSection({ prestataireId }) {
       {reviews.length > 0 && (
         <>
           <p className="text-sm text-muted mb-4">
-            {t('profile.reviews_summary', { avg, count: reviews.length })}
+            {avg !== null
+              ? t('profile.reviews_summary', { avg, count: rated.length })
+              : null}
           </p>
           <ul className="space-y-3">
             {reviews.map((r) => (

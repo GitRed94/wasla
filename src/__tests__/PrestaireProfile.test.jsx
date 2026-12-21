@@ -161,3 +161,18 @@ test('section titles come from translation keys and reviews empty state shows', 
   expect(screen.getByRole('heading', { name: i18n.t('profile.reviews_title') })).toBeInTheDocument()
   expect(await screen.findByText(i18n.t('profile.no_reviews'))).toBeInTheDocument()
 })
+
+test('not-found state shows message and a link to /search', async () => {
+  const { supabase } = await import('../supabaseClient')
+  const impl = supabase.from.getMockImplementation()
+  supabase.from.mockImplementation((table) => table === 'prestataire_profiles'
+    ? { select: () => ({ eq: () => ({ single: () => Promise.resolve({ data: null, error: { message: 'nf' } }) }) }) }
+    : impl(table))
+  try {
+    render(<PrestaireProfile />, { wrapper: Wrapper })
+    expect(await screen.findByText(i18n.t('profile.not_found'))).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: i18n.t('nav.search') })).toHaveAttribute('href', '/search')
+  } finally {
+    supabase.from.mockImplementation(impl)
+  }
+})
