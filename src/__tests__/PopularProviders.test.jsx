@@ -149,3 +149,12 @@ test('unmount before the promise resolves does not throw or warn', async () => {
   expect(warn).not.toHaveBeenCalled()
   err.mockRestore(); warn.mockRestore()
 })
+
+test('cards for plombier/peintre/electricien show scenes, other trades keep the icon', async () => {
+  result = { data: [row({ id: 'a', categories: ['plombier'] }), row({ id: 'b', categories: ['peintre'] }), row({ id: 'c', categories: ['electricien'] }), row({ id: 'd', categories: ['carreleur'] })], error: null }
+  setup()
+  await waitFor(() => expect(screen.getByTestId('scene-plombier')).toBeInTheDocument())
+  expect(screen.getByTestId('scene-peintre')).toBeInTheDocument()
+  expect(screen.getByTestId('scene-electricien')).toBeInTheDocument()
+  expect(screen.queryByTestId('scene-carreleur')).toBeNull()
+})
