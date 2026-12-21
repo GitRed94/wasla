@@ -43,7 +43,11 @@
     "greeting": "Bonjour 👋",
     "hero_title": "Trouvez le bon prestataire près de chez vous",
     "hero_subtitle": "Plombiers, électriciens, peintres et plus — vérifiés et disponibles.",
-    "search_placeholder": "Quelle prestation recherchez-vous ?"
+    "search_placeholder": "Quelle prestation recherchez-vous ?",
+    "popular_title": "Prestataires populaires",
+    "see_all": "Voir tout",
+    "verified": "Vérifié",
+    "generic_trade": "Prestataire"
   },
   "categories": {
     "plombier": "Plombier",
