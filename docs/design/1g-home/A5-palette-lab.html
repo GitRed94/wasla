@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Wasla - Accueil (A5 palette lab)</title>
+<!--
+  DIRECTION A5 (palette lab, derived from A4). All brand colours = CSS variables on :root, driven live by the Atelier de couleurs panel.
+  A2 - "Ember, illustrated" (evolution of A)
+  Tokens: primary #CF3C16 / dark #A82E0E / soft #FFE6DA ; cream (header bar ONLY; hero + page pure white) #FFF3E8 ; page = pure white
+  Ink #2B1D17, muted #6B5A52, line #F0E2D9
+  Tints (tile bg / light / mid / dark): sky #DDEBFA, sun #FFF0C2, sage #DCF1E5, rose #FDE0E8, lilac #ECE4F9, peach #FFE6DA
+  Fonts: Plus Jakarta Sans (headings), Inter (body), Cairo (Arabic)
+  A3: no pale blob behind icons (icon sits directly on tile tint). Icon family: 64x64, 3 tones (--l light, --m mid, --d dark) + ember accent #CF3C16, light source top-left, shadow bottom-right
+  A4: tiles neutral (style A white+elevation / B warm grey), ember on chrome, header colour options (mockup-only switches, bottom-left panel)
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* ALL BRAND COLOURS (driven live by the Atelier de couleurs) */
+  --primary:#CF3C16; --primary-dark:#A82E0E; --primary-text:#CF3C16; --primary-soft:#FFE6DA; --on-primary:#FFFFFF;
+  --accent:#E8551F; --hdr-bg:#FFF3E8; --text:#2B1D17; --muted:#6B5A52; --line:#F0E2D9; --tile-b:#F6F4F2;
+  --ok:#1F6B45; --ok-bg:#DCF1E5;
+  --sh:43,29,23; --pr:207,60,22; --ic-acc:var(--accent);
+  --line-2:color-mix(in srgb,var(--line),var(--muted) 18%);
+  --surface:#FFFFFF;
+  --r-tile:26px; --r-lg:28px; --r-pill:999px;
+  --shadow-1:0 1px 2px rgba(var(--sh),.06),0 4px 12px rgba(var(--sh),.06);
+  --shadow-2:0 2px 4px rgba(var(--sh),.06),0 12px 28px rgba(var(--sh),.12);
+  --font-head:'Plus Jakarta Sans','Cairo',system-ui,sans-serif;
+  --font-body:'Inter','Cairo',system-ui,sans-serif;
+  --bar-h:68px;
+}
+/* tint families: --bg tile background, --l light, --m mid, --d dark (icon tones) */
+/* tile surface (switch): A white elevated, B warm grey */
+:root{--tile-bg:#fff;--tile-bd:var(--line);--tile-sh:0 1px 1px rgba(var(--sh),.04),0 2px 5px rgba(var(--sh),.05),0 10px 22px rgba(var(--sh),.07);--tile-sh-h:0 2px 3px rgba(var(--sh),.05),0 6px 12px rgba(var(--sh),.07),0 18px 34px rgba(var(--sh),.11)}
+html[data-tile="B"]{--tile-bg:var(--tile-b);--tile-bd:transparent;--tile-sh:none;--tile-sh-h:none}
+.t-sky{--bg:#DDEBFA;--l:#A9CBEF;--m:#78AEE6;--d:#1F5C99}
+.t-sun{--bg:#FFF0C2;--l:#FFD25E;--m:#F2B63C;--d:#8A5A00}
+.t-sage{--bg:#DCF1E5;--l:#9ED8BC;--m:#5FC093;--d:#1F6B45}
+.t-rose{--bg:#FDE0E8;--l:#F4A9C0;--m:#EC7FA2;--d:#B02A52}
+.t-lilac{--bg:#ECE4F9;--l:#C4B2EE;--m:#A48BE0;--d:#5B3FA0}
+.t-peach{--bg:#FFE6DA;--l:#FFB693;--m:#FF9468;--d:#A82E0E}
+html[lang="ar"]{--font-head:'Cairo','Plus Jakarta Sans',sans-serif;--font-body:'Cairo','Inter',sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.5;padding-block-end:84px;overflow-x:hidden}
+h1,h2,h3{font-family:var(--font-head);margin:0;letter-spacing:-.01em}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--text);outline-offset:3px;border-radius:12px}
+.wrap{max-width:1160px;margin-inline:auto;padding-inline:20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* icon family classes (work through <use>) */
+.ic .s{fill:var(--text);opacity:.1}
+.ic .l{fill:var(--l)} .ic .m{fill:var(--m)} .ic .d{fill:var(--d)} .ic .e{fill:var(--ic-acc)} .ic .w{fill:#fff}
+.ic .sl{fill:none;stroke:var(--l);stroke-linecap:round;stroke-linejoin:round}
+.ic .sm{fill:none;stroke:var(--m);stroke-linecap:round;stroke-linejoin:round}
+.ic .sd{fill:none;stroke:var(--d);stroke-linecap:round;stroke-linejoin:round}
+.ic .se{fill:none;stroke:var(--ic-acc);stroke-linecap:round;stroke-linejoin:round}
+.ic .sw{fill:none;stroke:#fff;stroke-opacity:.6;stroke-linecap:round}
+.ic .sk{fill:none;stroke:var(--d);stroke-opacity:.25;stroke-linecap:round}
+
+/* buttons (as A) */
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding-inline:24px;border-radius:var(--r-pill);border:1.5px solid transparent;font-weight:600;font-family:var(--font-head);transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease}
+.btn-primary{background:var(--primary);color:var(--on-primary);box-shadow:0 6px 16px rgba(var(--pr),.28)}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-2px);box-shadow:0 10px 22px rgba(var(--pr),.34)}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--text)}
+.btn-ghost:hover{transform:translateY(-2px);box-shadow:var(--shadow-1)}
+.btn:active{transform:scale(.97)}
+
+/* header colours: defaults = option 1; the lab (JS) recomputes every --h-* for options 1-5 */
+:root{--h-bg:var(--hdr-bg);--h-fg:var(--text);--h-logo:var(--primary);--h-line:var(--line);
+ --h-lang-bg:#fff;--h-lang-bd:var(--line);--h-lang-fg:var(--text);--h-lang-on:var(--primary-text);
+ --h-login-bg:#fff;--h-login-bd:var(--primary);--h-login-fg:var(--primary-text);
+ --h-sign-bg:var(--primary);--h-sign-bd:var(--primary);--h-sign-fg:var(--on-primary);
+ --h-nav:var(--muted);--h-nav-on:var(--text);--h-nav-hv-bg:var(--primary-soft);--h-nav-hv-fg:var(--primary-dark);--h-nav-cur-bg:transparent}
+html[data-hdr]:not([data-hdr="1"]) header.top.scrolled{box-shadow:0 8px 18px rgba(var(--sh),.14)}
+html[data-hdr]:not([data-hdr="1"]) header.top{box-shadow:none}
+header.top .btn-ghost{background:var(--h-login-bg);border-color:var(--h-login-bd);color:var(--h-login-fg)}
+header.top .btn-primary{background:var(--h-sign-bg);border-color:var(--h-sign-bd);color:var(--h-sign-fg);box-shadow:none}
+header.top .btn-primary:hover{filter:brightness(.94);box-shadow:none}
+header.top .btn-ghost:hover{box-shadow:none;filter:brightness(.96)}
+/* header (cream zone starts here) */
+header.top{position:sticky;top:0;z-index:20;background:var(--h-bg);color:var(--h-fg);box-shadow:0 1px 0 var(--h-line);transition:box-shadow .2s,background-color .25s}
+header.top.scrolled{box-shadow:0 1px 0 var(--h-line),0 8px 18px rgba(var(--sh),.07)}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:var(--bar-h)}
+.logo{display:inline-flex;align-items:center;gap:8px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:26px;letter-spacing:-.03em;min-height:44px;direction:ltr}
+.logo svg{width:36px;height:36px;overflow:visible;color:var(--h-logo)}
+header.top .logo{color:var(--h-fg)}
+nav.main{display:none;margin-inline-start:24px;gap:4px}
+nav.main a{display:inline-flex;align-items:center;min-height:44px;padding-inline:16px;border-radius:var(--r-pill);font-weight:500;color:var(--h-nav);transition:background-color .2s,color .2s}
+nav.main a:hover{background:var(--h-nav-hv-bg);color:var(--h-nav-hv-fg)}
+nav.main a[aria-current="page"]{color:var(--h-nav-on);font-weight:700;background:var(--h-nav-cur-bg)}
+.top-actions{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.lang{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding-inline:14px;border-radius:var(--r-pill);border:1.5px solid var(--h-lang-bd);background:var(--h-lang-bg);color:var(--h-lang-fg);font-weight:600;font-size:14px;justify-content:center;transition:transform .2s,box-shadow .2s}
+.lang:hover{transform:translateY(-1px);filter:brightness(.96)}
+.lang:active{transform:scale(.96)}
+.top-actions .btn{min-height:44px;padding-inline:16px;font-size:14px}
+.top-actions .btn-signup{display:none}
+@media (max-width:519px){.top .wrap{gap:8px}.top-actions{gap:6px}.lang{padding-inline:10px}.logo{font-size:23px}.logo svg{width:32px;height:32px}.top-actions .btn{padding-inline:14px}}
+
+/* hero (cream) */
+main{position:relative}
+.hero{background:#fff;padding-block:28px 4px}
+.hero h1{font-size:clamp(32px,8vw,56px);line-height:1.08;font-weight:800;max-width:14ch}
+.search{margin-block-start:20px;display:flex;align-items:center;gap:6px;background:var(--surface);border-radius:var(--r-pill);padding:6px;padding-inline-start:20px;box-shadow:var(--shadow-2);border:1.5px solid var(--line-2);transition:box-shadow .2s,border-color .2s;max-width:600px}
+.search:focus-within{border-color:var(--primary);box-shadow:0 0 0 4px rgba(var(--pr),.16),var(--shadow-2)}
+.search svg.i{color:var(--primary-text)}
+.search input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:17px;min-height:48px;color:var(--text);outline:none}
+.search input::placeholder{color:var(--muted);opacity:1}
+.search .btn{min-height:48px;padding-inline:22px;flex:none}
+.search .btn svg{display:none}
+.chip{margin-block-start:14px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding-inline:16px;border-radius:var(--r-pill);background:var(--surface);border:1.5px solid var(--line-2);font-weight:500;font-size:15px;transition:transform .2s,box-shadow .2s}
+.chip:hover{transform:translateY(-2px);box-shadow:var(--shadow-1)}
+.chip svg.i{width:18px;height:18px;color:var(--primary-text)}
+@media (max-width:519px){.search .btn .t{display:none}.search .btn svg{display:block;color:var(--on-primary)}.search .btn{padding-inline:0;width:52px}}
+
+/* sections on pure white */
+section.block{padding-block:40px 8px;background:#fff}
+.block h2{font-size:clamp(24px,5vw,32px);font-weight:800;margin-block-end:20px}
+
+/* category tiles */
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.tile{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:flex-start;min-height:156px;padding:18px 16px;border-radius:var(--r-tile);background:var(--tile-bg);border:1px solid var(--tile-bd);box-shadow:var(--tile-sh);transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .25s,background-color .2s}
+.tile .lbl{font-family:var(--font-head);font-weight:800;font-size:17px;line-height:1.2;max-width:68%}
+.tile svg.ill{position:absolute;inset-inline-end:-2px;inset-block-end:-8px;width:114px;height:114px;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
+.tile:hover{box-shadow:var(--tile-sh-h)}
+html[data-tile="B"] .tile:hover{background:color-mix(in srgb,var(--tile-b),#000 4%)}
+.tile:hover svg.ill{transform:scale(1.08) rotate(-4deg)}
+.tile:active{transform:scale(.97)}
+.tile.more{background:var(--text);border-color:var(--text);box-shadow:none;color:#fff}
+.tile.more:hover{box-shadow:var(--shadow-1)}
+.tile.more .sub{display:block;font-weight:500;font-size:13px;color:#EBDDD3;font-family:var(--font-body);margin-block-start:4px}
+.mosaic{position:absolute;inset-inline-end:14px;inset-block-end:14px;display:grid;grid-template-columns:repeat(2,34px);gap:6px}
+.mosaic i{display:block;width:34px;height:34px;border-radius:11px;background:var(--bg)}
+.mosaic i:nth-child(1){border-radius:17px 11px 11px 11px}
+.mosaic i:nth-child(4){background:var(--accent)}
+
+/* providers */
+.cards{display:grid;grid-template-columns:1fr;gap:22px}
+.card{display:block;background:var(--surface);border-radius:var(--r-tile);border:1px solid var(--line);box-shadow:var(--shadow-1);overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s}
+.card:hover{transform:translateY(-6px);box-shadow:var(--shadow-2)}
+.card:active{transform:scale(.98)}
+/* PROVIDER IMAGE SLOT: fixed 4:3. Swap the <svg> for <img class="slot-img" src alt> and nothing else changes. */
+.card .img{aspect-ratio:4/3;background:var(--bg)}
+.card .img svg,.card .img .slot-img{width:100%;height:100%;display:block;object-fit:cover}
+.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:20px;font-weight:800}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.loc{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:15px}
+.loc svg.i{width:18px;height:18px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 10px;border-radius:var(--r-pill);background:var(--ok-bg);color:var(--ok);font-weight:600;font-size:13px}
+.badge svg.i{width:16px;height:16px}
+.see-all{display:flex;justify-content:flex-end;margin-block-start:10px}
+.see-all a{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding-inline:8px;font-weight:700;font-family:var(--font-head);color:var(--primary-text);border-radius:var(--r-pill)}
+.see-all a:hover{text-decoration:underline;text-underline-offset:4px}
+html[dir=rtl] .flip{transform:scaleX(-1)}
+
+/* hero illustration slot: last on mobile (user order), beside the heading on desktop */
+.hero-block{padding-block:36px 8px}
+.hero-art{position:relative;aspect-ratio:4/3;border-radius:var(--r-lg);overflow:hidden;background:var(--primary-soft);box-shadow:var(--shadow-2);max-width:640px;margin-inline:auto}
+.hero-art svg.scene,.hero-art .slot-img{width:100%;height:100%;display:block;object-fit:cover}
+.hero-art .cap{position:absolute;inset-inline-start:14px;inset-block-end:14px;background:#fff;border-radius:var(--r-pill);padding:8px 16px;font-family:var(--font-head);font-weight:700;font-size:14px;box-shadow:var(--shadow-1)}
+
+footer{margin-block-start:40px;border-block-start:1px solid var(--line);padding-block:28px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+footer .logo{font-size:40px;color:var(--text)}
+footer .logo svg{color:var(--primary)}
+footer .logo svg{width:56px;height:56px}
+footer a{display:inline-flex;align-items:center;min-height:44px}
+footer a:hover{color:var(--text);text-decoration:underline}
+
+/* bottom nav */
+nav.bottom{position:fixed;inset-inline:0;bottom:0;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-block-start:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.bottom a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border-radius:16px;font-size:12px;font-weight:600;color:var(--muted);transition:color .2s}
+nav.bottom a:active{transform:scale(.95)}
+nav.bottom a[aria-current="page"]{color:var(--primary-text);font-weight:700}
+nav.bottom a[aria-current="page"] .pill{background:var(--primary);color:var(--on-primary)}
+nav.bottom .pill{width:56px;height:30px;border-radius:var(--r-pill);display:grid;place-items:center}
+
+
+/* ===== ATELIER DE COULEURS (mockup only, not part of the app) ===== */
+.lab,.lab *,.lab-fab,.lab-cmp,.lab-cmp *{box-sizing:border-box}
+.lab,.lab-fab,.lab-cmp{direction:ltr;text-align:left;font:13px/1.4 system-ui,"Segoe UI",sans-serif;letter-spacing:0}
+.lab-fab{position:fixed;z-index:65;inset-inline-end:12px;inset-block-end:92px;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 12px;border-radius:999px;border:0;background:#1C1D22;color:#fff;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+html[dir=rtl] .lab-fab{inset-inline-end:auto;inset-inline-start:12px}
+.lab-fab .dots{display:flex}.lab-fab .dots i{width:14px;height:14px;border-radius:50%;margin-inline-end:-4px;border:2px solid #1C1D22;display:block}
+.lab-fab .dots i:nth-child(1){background:var(--primary)}.lab-fab .dots i:nth-child(2){background:var(--accent)}.lab-fab .dots i:nth-child(3){background:var(--primary-soft)}
+.lab-fab:focus-visible,.lab button:focus-visible,.lab input:focus-visible,.lab select:focus-visible,.lab-cmp button:focus-visible,.lab-cmp select:focus-visible{outline:2px solid #FFD25E;outline-offset:2px;border-radius:8px}
+html.lab-open .lab-fab{display:none}
+.lab{position:fixed;z-index:70;inset-inline:0;bottom:0;height:62vh;display:none;flex-direction:column;background:#1C1D22;color:#F2F2F4;border-radius:20px 20px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.4);border-top:3px solid var(--accent)}
+html.lab-open .lab{display:flex}
+html.lab-open body{padding-bottom:calc(62vh + 12px)}
+.lab-h{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+.lab-h .ttl{flex:1;min-width:0}.lab-h b{display:block;font-size:15px}.lab-h small{display:block;color:#A9ADB6;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab-sum{font-weight:700;font-size:12px;padding:5px 10px;border-radius:999px;background:#2B2D34;border:1.5px solid #3A3D46;white-space:nowrap}
+.lab-sum.ok{border-color:#4CC38A;color:#8FE6BA}.lab-sum.bad{border-color:#FF8A6B;color:#FFB59F}
+.lab-x{all:unset;cursor:pointer;min-width:44px;min-height:40px;display:grid;place-items:center;border-radius:10px;background:#2B2D34;font-weight:700;font-size:12px;padding:0 10px}
+.lab-tabs{display:flex;gap:4px;padding:0 10px;border-bottom:1px solid #30323A}
+.lab-tabs button{all:unset;cursor:pointer;flex:1;text-align:center;min-height:42px;display:grid;place-items:center;font-weight:700;font-size:13px;color:#A9ADB6;border-bottom:3px solid transparent}
+.lab-tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--accent)}
+.lab-pane{flex:1;overflow:auto;padding:12px 14px;overscroll-behavior:contain;display:none}
+.lab-pane.on{display:block}
+.lab-act{display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #30323A;background:#17181C}
+.lab-act button{all:unset;cursor:pointer;flex:1;min-height:44px;display:grid;place-items:center;text-align:center;border-radius:12px;font-weight:700;font-size:13px;background:#2B2D34;border:1.5px solid #3A3D46;padding:0 6px}
+.lab-act button.pri{flex:1.5;background:#fff;color:#1C1D22;border-color:#fff}
+.lab-act button:active{transform:scale(.97)}
+.lab-pals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pc{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:#25262C;border:2px solid #34363E}
+.pc:hover{border-color:#6A6E7A}
+.pc[aria-pressed=true]{border-color:#fff;background:#2F3139}
+.pc .nm{font-weight:800;font-size:13px;line-height:1.2}
+.pc .sw{display:flex;gap:4px}.pc .sw i{width:24px;height:24px;border-radius:8px;border:1px solid rgba(255,255,255,.25);display:block}
+.pc .hx{font:11px ui-monospace,Consolas,monospace;color:#C9CCD3;display:flex;flex-wrap:wrap;gap:2px 8px}.pc .hx b{font-weight:400;white-space:nowrap}
+.pc .why{font-size:11.5px;line-height:1.35;color:#A9ADB6}
+.lab-note{margin:0 0 10px;color:#A9ADB6;font-size:12px}
+.tk{display:grid;grid-template-columns:1fr 44px 92px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #2A2C33}
+.tk label{font-size:12.5px;font-weight:600;line-height:1.25}.tk label small{display:block;color:#8F939D;font-weight:400;font-size:11px}
+.tk input[type=color]{width:44px;height:38px;padding:0;border:2px solid #4A4D57;border-radius:10px;background:none;cursor:pointer}
+.tk input[type=text]{width:92px;height:38px;border-radius:10px;border:2px solid #4A4D57;background:#111215;color:#fff;padding:0 8px;font:13px ui-monospace,Consolas,monospace;text-transform:uppercase}
+.tk input[type=text].bad{border-color:#FF6B6B}
+.cr{display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #2A2C33}
+.cr .s{width:48px;height:36px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:15px;border:1px solid rgba(255,255,255,.2)}
+.cr .t{font-size:12.5px;font-weight:600;line-height:1.25}.cr .t small{display:block;color:#8F939D;font-weight:400;font-size:11px;font-family:ui-monospace,Consolas,monospace}
+.cr .v{text-align:right;font-weight:800;font-size:13px}.cr .v b{display:block;font-size:11px;padding:2px 8px;border-radius:999px;margin-top:2px}
+.cr .v b.p{background:#16402B;color:#8FE6BA}.cr .v b.f{background:#4B2117;color:#FFB59F}
+.seg{display:flex;gap:6px;margin:4px 0 14px}
+.seg button{all:unset;cursor:pointer;flex:1;min-height:42px;display:grid;place-items:center;text-align:center;border-radius:10px;border:2px solid #4A4D57;font-weight:700;font-size:12.5px;padding:0 6px}
+.seg button[aria-pressed=true]{background:#fff;color:#1C1D22;border-color:#fff}
+.seg.hd button{gap:3px;align-content:center;padding:4px}.seg.hd i{display:block;width:100%;height:14px;border-radius:5px;border:1px solid rgba(255,255,255,.4)}
+.lab h4{margin:12px 0 4px;font-size:13px;font-weight:800}
+.lab-ta{width:100%;height:100%;min-height:150px;resize:none;border-radius:10px;border:2px solid #4A4D57;background:#111215;color:#E8E9EC;padding:10px;font:12px/1.5 ui-monospace,Consolas,monospace}
+.lab-msg{min-height:18px;margin:6px 0 0;font-size:12px;color:#8FE6BA;font-weight:600}
+@media (min-width:900px){
+  .lab-fab{inset-block-end:20px;inset-inline-end:20px}
+  .lab{inset-inline:auto;right:0;top:0;bottom:0;height:auto;width:400px;border-radius:0;border-top:0;border-left:3px solid var(--accent)}
+  html.lab-open body{padding-bottom:0}
+  html.lab-open nav.bottom{display:none}
+}
+@media (min-width:1480px){html.lab-open body{padding-right:400px}}
+nav.main a{white-space:nowrap}
+/* compare mode */
+.lab-cmp{position:fixed;inset:0;z-index:90;background:#0F1013;color:#fff;display:none;flex-direction:column}
+html.cmp-open .lab-cmp{display:flex}
+.cmp-h{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #2A2C33}
+.cmp-h b{font-size:15px;flex:1}
+.cmp-h button{all:unset;cursor:pointer;min-height:40px;padding:0 16px;display:grid;place-items:center;border-radius:10px;background:#fff;color:#111;font-weight:800;font-size:13px}
+.cmp-strip{flex:1;display:flex;gap:16px;overflow:auto;padding:12px 16px 20px;align-items:flex-start;scroll-snap-type:x proximity}
+.cmp-col{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;gap:8px;margin-inline:auto}
+.cmp-col select{height:38px;border-radius:10px;border:2px solid #4A4D57;background:#1C1D22;color:#fff;font-weight:700;font-size:13px;padding:0 8px;width:100%}
+.cmp-ph{border:4px solid #2B2D34;border-radius:26px;overflow:hidden;background:#fff;position:relative}
+.cmp-ph iframe{position:absolute;left:0;top:0;border:0;width:390px;height:844px;transform-origin:0 0}
+.cmp-cap{font:11px ui-monospace,Consolas,monospace;color:#C9CCD3;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.cmp-cap i{width:16px;height:16px;border-radius:5px;border:1px solid rgba(255,255,255,.3);display:block}
+html.cmp-open body{overflow:hidden}
+.lab-hide .lab,.lab-hide .lab-fab,.lab-hide .lab-cmp{display:none!important}
+/* icon + illustration switches */
+html[data-ico=mono] .tile,html[data-ico=mono] .cl a,html[data-ico=mono] .card{--l:color-mix(in srgb,var(--primary) 28%,#fff);--m:color-mix(in srgb,var(--primary) 60%,#fff);--d:var(--primary-dark);--ic-acc:var(--primary)}
+html[data-ill=calm] .hero-art svg.scene,html[data-ill=calm] .card .img svg{filter:saturate(.3)}
+
+/* dialog / sheet */
+dialog.sheet{border:0;padding:0;width:100%;max-width:680px;max-height:88vh;margin:auto auto 0;border-radius:28px 28px 0 0;background:#fff;color:var(--text);box-shadow:0 -10px 40px rgba(var(--sh),.25);overflow:hidden}
+dialog.sheet[open]{display:flex;flex-direction:column;animation:sheet .28s cubic-bezier(.2,.8,.3,1)}
+dialog.sheet::backdrop{background:rgba(var(--sh),.5)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 14px;border-block-end:1px solid var(--line)}
+.sheet-head h2{font-size:22px;font-weight:800}
+.sheet-head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.x{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;flex:none;transition:transform .2s}
+.x:active{transform:scale(.92)}
+.sheet-body{overflow:auto;padding:6px 20px 28px;overscroll-behavior:contain}
+.cl h3{font-size:15px;font-weight:800;color:var(--primary-text);margin:20px 0 8px}
+.cl ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:4px}
+.cl a{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 8px;border-radius:16px;font-weight:600;transition:background-color .2s,transform .15s}
+.cl a:hover{background:var(--primary-soft)}
+.cl a:active{transform:scale(.98)}
+.cl .mi{width:48px;height:48px;border-radius:15px;background:var(--tile-b);display:grid;place-items:center;flex:none;overflow:hidden}
+.cl .mi svg{width:44px;height:44px}
+@media (min-width:640px){.cl ul{grid-template-columns:1fr 1fr}dialog.sheet{margin:auto;border-radius:28px}}
+@keyframes sheet{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise{animation:rise .35s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0) * 50ms)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@media (min-width:640px){.cats{grid-template-columns:repeat(4,1fr)}.cards{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:900px){
+  body{padding-block-end:0}
+  nav.bottom{display:none}
+  nav.main{display:flex}
+  .top-actions .btn-signup{display:inline-flex}
+  .wrap{padding-inline:32px}
+  .hero{padding-block:56px 64px;min-height:560px}
+  .hero .txt{max-width:48%}
+  .hero h1{max-width:none;font-size:clamp(40px,4.2vw,52px)}
+  /* hero art moves up beside the heading (single element, absolutely placed) */
+  .hero-block{position:absolute;inset-block-start:0;inset-inline:0;padding:0;pointer-events:none}
+  .hero-block .wrap{position:relative;height:0}
+  .hero-art{position:absolute;inset-inline-end:32px;inset-block-start:calc(var(--bar-h) + 28px);width:46%;max-width:none;margin:0;pointer-events:auto}
+  .hero-block .wrap{height:auto}
+  section.block{padding-block:56px 8px}
+  .cards{grid-template-columns:repeat(3,1fr);gap:24px}
+  .tile{min-height:176px;padding:22px}
+  .tile .lbl{font-size:19px}
+  .tile svg.ill{width:118px;height:118px}
+}
+@media (min-width:900px){ main{padding-block-start:0} }
+</style>
+</head>
+<body>
+
+<!-- UI icon sprite (chrome only, plain strokes) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+
+    <!-- LOGO: one continuous W stroke, filled start dot (client) -> hollow end ring (provider) -->
+    <symbol id="logo" viewBox="0 0 48 48">
+      <circle cx="7" cy="9" r="4.4" fill="currentColor"/>
+      <path d="M7 10C9 24 11 38 17 38S21 14 24 14 29 38 35 38 38.5 25 40.5 19.5" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="41.5" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="3.2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ICON FAMILY (19). 64x64. Tones come from the parent tint class (--l --m --d), ember #CF3C16 is the accent. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+
+    <symbol id="ic-plombier" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="59" rx="19" ry="3"/>
+      <path class="sm" stroke-width="13" stroke-linecap="butt" d="M10 25H34Q47 25 47 38V52"/>
+      <path class="sk" stroke-width="3.5" d="M10 30.5H33Q40.5 30.5 41.5 38V52"/>
+      <path class="sw" stroke-width="3.5" d="M10 21.5H34Q43.5 21.5 43.5 38V50"/>
+      <rect class="d" x="6" y="16" width="6" height="18" rx="2.5"/>
+      <rect class="d" x="38" y="50" width="18" height="7" rx="3"/>
+      <rect class="d" x="20" y="11" width="5" height="9"/>
+      <rect class="e" x="13" y="6" width="19" height="6.5" rx="3.2"/>
+      <path class="d" d="M52 8C52 8 58.5 15.5 58.5 20A6.5 6.5 0 0 1 45.500 20C45.500 15.500 52 8 52 8Z"/>
+      <path class="sw" stroke-width="2" d="M49 21A3 3 0 0 0 51 24"/>
+    </symbol>
+
+    <symbol id="ic-electricien" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="59" rx="14" ry="2.6"/>
+      <path class="sd" stroke-width="3" d="M6 27h5M53 27h5M12 10l4 4M52 10l-4 4M32 3v4"/>
+      <circle class="l" cx="32" cy="27" r="18"/>
+      <path class="l" d="M23 40Q23 47 25 48H39Q41 47 41 40Z"/>
+      <path class="sk" stroke-width="5" d="M47 28Q45 40 34 44"/>
+      <path class="sw" stroke-width="4" d="M20 22Q22 14 30 11"/>
+      <path class="e" stroke-width="2" stroke-linejoin="round" d="M35.500 13L24.500 31H31.500L28.500 42L40.500 24H33.500Z" style="stroke:var(--ic-acc)"/>
+      <rect class="d" x="23" y="47" width="18" height="6" rx="3"/>
+      <rect class="m" x="27" y="52" width="10" height="5" rx="2.500"/>
+    </symbol>
+
+    <symbol id="ic-climaticien" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="60" rx="16" ry="2.4"/>
+      <rect class="l" x="5" y="10" width="54" height="27" rx="10"/>
+      <path class="m" d="M5 28H59V27A10 10 0 0 1 49 37H15A10 10 0 0 1 5 27Z"/>
+      <rect class="d" x="12" y="29.500" width="40" height="4" rx="2"/>
+      <path class="sw" stroke-width="4" d="M14 17H34"/>
+      <circle class="e" cx="49" cy="18" r="3.200"/>
+      <path class="sm" stroke-width="3.200" d="M13 42Q18 47 13 53M51 42Q56 47 51 53"/>
+      <g stroke-width="2.800" stroke-linecap="round" style="stroke:var(--ic-acc)"><path d="M32 41v14M25.900 44.500l12.200 7M38.100 44.500l-12.200 7"/></g>
+    </symbol>
+
+    <symbol id="ic-frigoriste" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="60.500" rx="17" ry="2.500"/>
+      <rect class="l" x="16" y="4" width="32" height="54" rx="9"/>
+      <path class="m" d="M38 4H39A9 9 0 0 1 48 13V49A9 9 0 0 1 39 58H38Z" opacity=".55"/>
+      <rect class="d" x="16" y="24" width="32" height="3.500"/>
+      <rect class="d" x="40" y="11" width="3.600" height="9" rx="1.800"/>
+      <rect class="d" x="40" y="31" width="3.600" height="15" rx="1.800"/>
+      <path class="sw" stroke-width="3.500" d="M21.500 13V19M21.500 33V50"/>
+      <g stroke-width="2.400" stroke-linecap="round" style="stroke:var(--ic-acc)"><path d="M30 9v11M24.500 12.500l11 4M35.500 12.500l-11 4"/></g>
+      <rect class="d" x="20" y="58" width="6" height="3" rx="1.500"/><rect class="d" x="38" y="58" width="6" height="3" rx="1.500"/>
+    </symbol>
+
+    <symbol id="ic-macon" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="60" rx="24" ry="2.400"/>
+      <rect class="l" x="5" y="34" width="25" height="10" rx="3"/><rect class="m" x="32" y="34" width="27" height="10" rx="3"/>
+      <rect class="m" x="5" y="46" width="12" height="10" rx="3"/><rect class="l" x="19" y="46" width="25" height="10" rx="3"/><rect class="m" x="46" y="46" width="13" height="10" rx="3"/>
+      <path class="sw" stroke-width="2.200" d="M8 37.500H20M35 37.500H48M8 49.500H12M22 49.500H36"/>
+      <path d="M4 33.500Q16 28 30 33.500Q30 37 24 36.500H10Q4 37 4 33.500Z" fill="#EFE6DC"/>
+      <path d="M5 31L22 11.500Q25.500 8 29 11.500L39.500 22Q43 25.500 39 28.500Z" fill="#B7C5D2" stroke="#5E7184" stroke-width="2.600" stroke-linejoin="round"/>
+      <path d="M13 28L23 15" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+      <path d="M36.500 20.500L46 11" stroke="#5E7184" stroke-width="3.400" stroke-linecap="round"/>
+      <path d="M44 13L54 3" stroke-width="8" stroke-linecap="round" style="stroke:var(--ic-acc)"/>
+      <path d="M47 9.500L52 5" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+    </symbol>
+
+    <symbol id="ic-carreleur" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="35" cy="60.500" rx="20" ry="2.400"/>
+      <rect class="l" x="6" y="22" width="15" height="15" rx="4"/><rect class="m" x="23" y="22" width="15" height="15" rx="4"/><rect class="l" x="40" y="22" width="15" height="15" rx="4"/>
+      <rect class="m" x="6" y="39" width="15" height="15" rx="4"/><rect class="l" x="23" y="39" width="15" height="15" rx="4"/><rect class="m" x="40" y="39" width="15" height="15" rx="4"/>
+      <rect class="l" x="6" y="55" width="15" height="4" rx="2"/><rect class="m" x="23" y="55" width="15" height="4" rx="2"/>
+      <path class="sw" stroke-width="2.400" d="M9 26H14M26 26H31M43 26H48M9 43H14M26 43H31"/>
+      <g transform="rotate(10 47 14)"><rect class="s" x="41" y="9" width="17" height="17" rx="4" opacity=".14"/><rect class="e" x="39" y="5" width="17" height="17" rx="4"/><path class="sw" stroke-width="2.400" d="M42.500 9H48"/></g>
+    </symbol>
+
+    <symbol id="ic-etancheur" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="60.500" rx="22" ry="2.400"/>
+      <rect class="d" x="40" y="14" width="8" height="14" rx="2.500"/>
+      <rect class="l" x="12" y="30" width="40" height="27" rx="6"/>
+      <path d="M5 35L32 11L59 35Z" stroke-width="4" stroke-linejoin="round" style="fill:var(--ic-acc);stroke:var(--ic-acc)"/>
+      <path class="sw" stroke-width="3.200" d="M14 32L30 18"/>
+      <rect class="d" x="27" y="41" width="11" height="16" rx="3.500"/>
+      <path d="M14 1.500C14 1.500 21 9 21 14A7 7 0 0 1 7 14C7 9 14 1.500 14 1.500Z" fill="#2F7FDC"/>
+      <path d="M10.500 15A3.500 3.500 0 0 0 13 18.500" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <path d="M44 38V41M47 44V47M41 46V49" stroke="#2F7FDC" stroke-width="2.600" stroke-linecap="round"/>
+    </symbol>
+
+    <symbol id="ic-peintre" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="30" cy="60.500" rx="24" ry="2.400"/>
+      <path d="M7 37H34L31.500 56.500Q31.200 59 28.700 59H12.300Q9.800 59 9.500 56.500Z" fill="#8E1F45"/>
+      <path d="M7 37H34L33.300 42H7.700Z" fill="#B02A52"/>
+      <ellipse cx="20.500" cy="37" rx="13.500" ry="4.600" fill="#1E5FD0"/>
+      <ellipse cx="18" cy="36.200" rx="7" ry="1.800" fill="#fff" opacity=".45"/>
+      <path class="sw" stroke-width="3" d="M12.500 46V53"/>
+      <path d="M8 37.500Q20.500 20 33 37.500" fill="none" stroke="#5B1230" stroke-width="2.200" stroke-linecap="round"/>
+      <rect x="13" y="5" width="42" height="17" rx="8.500" fill="#2F6FDB"/>
+      <path d="M13 15H55V14A8.500 8.500 0 0 1 46.500 22H21.500A8.500 8.500 0 0 1 13 14Z" fill="#1E5FD0"/>
+      <path class="sw" stroke-width="3.600" d="M20 10.500H44"/>
+      <path d="M22 22v6a2.800 2.800 0 0 0 5.600 0v-6Z" fill="#2F6FDB"/>
+      <path d="M55 13.500H59.500V31H42.500V38" fill="none" stroke="#5B1230" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="38" y="36" width="9" height="23" rx="4.500" fill="#F2B63C"/>
+      <path class="sw" stroke-width="2.400" d="M41 40V52"/>
+    </symbol>
+
+    <symbol id="ic-platrier" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="30" cy="60.500" rx="19" ry="2.400"/>
+      <path class="l" stroke="var(--l)" stroke-width="3" stroke-linejoin="round" d="M10 26H48L44 57H14Z"/>
+      <path class="m" d="M11.500 38H46.500L45.500 47H12.500Z"/>
+      <path class="w" d="M13 25Q29 4 45 25Z"/>
+      <path class="sk" stroke="#2B1D17" stroke-width="2.600" d="M20 20Q29 12 39 20"/>
+      <ellipse class="d" cx="29" cy="26" rx="19" ry="4.500"/>
+      <ellipse class="w" cx="29" cy="25.500" rx="15" ry="3"/>
+      <path class="sw" stroke-width="3.200" d="M17 31L19 54"/>
+      <g transform="translate(-5 3) rotate(26 52 26)"><rect x="43" y="2" width="18" height="22" rx="3.500" fill="#DCE3E9" stroke="#6F8092" stroke-width="2.400"/><path d="M47 6V19" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="49.500" y="23" width="5" height="6" fill="#6F8092"/><rect x="48" y="28" width="8" height="19" rx="4" style="fill:var(--ic-acc)"/><path d="M50.500 32V43" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></g>
+    </symbol>
+
+    <symbol id="ic-menuisier" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="32" cy="60" rx="24" ry="2.400"/>
+      <rect class="l" x="4" y="43" width="48" height="15" rx="4.500"/>
+      <ellipse class="m" cx="51" cy="50.500" rx="4" ry="7.500"/>
+      <path class="sm" stroke-width="1.800" d="M10 48.500H28M24 53H42"/>
+      <path class="sw" stroke-width="2.600" d="M8 46.500H20"/>
+      <rect class="d" x="14" y="35" width="3.200" height="10" rx="1.200"/><rect class="d" x="11.500" y="33" width="8.200" height="3.500" rx="1.700"/>
+      <g transform="rotate(34 36 30)"><rect class="d" x="32.500" y="18" width="7" height="40" rx="3.500"/><path class="sw" stroke-width="2" d="M34.500 26V50"/><rect class="e" x="21" y="6" width="30" height="15" rx="4.500"/><rect fill="#fff" opacity=".4" x="24" y="8.500" width="22" height="3.400" rx="1.700"/></g>
+    </symbol>
+
+    <symbol id="ic-menuisier_alu" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="60.500" rx="19" ry="2.400"/>
+      <rect class="d" x="14" y="4" width="36" height="55" rx="6"/>
+      <rect class="l" x="19" y="9" width="26" height="46" rx="3.500"/>
+      <rect class="w" x="23" y="13" width="18" height="16" rx="3" opacity=".75"/>
+      <path class="sw" stroke-width="2.800" d="M26 26L35 16M33 27L38 21" stroke-opacity=".9"/>
+      <rect class="m" x="23" y="34" width="18" height="17" rx="3"/>
+      <path class="sk" stroke-width="4" d="M43 12V52"/>
+      <circle class="e" cx="39" cy="33" r="3.600"/>
+    </symbol>
+
+    <symbol id="ic-serrurier" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="60.500" rx="20" ry="2.600"/>
+      <path class="sd" stroke-width="7" d="M21 29V21A11 11 0 0 1 43 21V29"/>
+      <path class="sw" stroke-width="2" d="M24 24V20A8 8 0 0 1 30 12.500" stroke-opacity=".5"/>
+      <rect class="l" x="11" y="27" width="42" height="31" rx="9"/>
+      <path class="m" d="M11 47H53V49A9 9 0 0 1 44 58H20A9 9 0 0 1 11 49Z"/>
+      <path class="sw" stroke-width="3.500" d="M17 35V43"/>
+      <circle class="e" cx="32" cy="39" r="5"/>
+      <rect class="e" x="29.500" y="41" width="5" height="9" rx="2.500"/>
+    </symbol>
+
+    <symbol id="ic-vitrier" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="60.500" rx="19" ry="2.400"/>
+      <rect class="d" x="10" y="6" width="44" height="52" rx="7"/>
+      <rect class="l" x="15" y="11" width="34" height="42" rx="3.500"/>
+      <path class="w" opacity=".6" d="M15 36L36 11H49V13L21 53H15Z" fill-opacity=".45"/>
+      <path class="sw" stroke-width="4" d="M24 53L49 22" stroke-opacity=".8"/>
+      <path class="d" d="M30 11H34V53H30ZM15 30H49V34H15Z"/>
+      <path class="e" d="M50 2L52.500 8.500L59 11L52.500 13.500L50 20L47.500 13.500L41 11L47.500 8.500Z"/>
+    </symbol>
+
+    <symbol id="ic-cameras" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="60.500" rx="16" ry="2.400"/>
+      <rect class="d" x="50" y="6" width="9" height="46" rx="4"/>
+      <path class="sd" stroke-width="5" d="M50 31H44"/>
+      <rect class="l" x="4" y="14" width="44" height="26" rx="9"/>
+      <path class="m" d="M4 30H48V31A9 9 0 0 1 39 40H13A9 9 0 0 1 4 31Z"/>
+      <circle class="d" cx="35" cy="27" r="10.500"/>
+      <circle class="m" cx="35" cy="27" r="6.500"/>
+      <circle class="e" cx="35" cy="27" r="3"/>
+      <circle class="w" cx="31.500" cy="23.500" r="1.800" opacity=".8"/>
+      <path class="sw" stroke-width="3.200" d="M10 20H22"/>
+      <circle class="e" cx="12" cy="31" r="2.200"/>
+    </symbol>
+
+    <symbol id="ic-alarmes" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="60.500" rx="20" ry="2.400"/>
+      <path class="sd" stroke-width="4" d="M5 24H11M53 24H59M9 10L14 15M55 10L50 15M32 2V7"/>
+      <path class="e" d="M16 42V31A16 16 0 0 1 48 31V42Z"/>
+      <path d="M26 42V32A6 6 0 0 1 38 32V42Z" fill="#fff" opacity=".28"/>
+      <path class="sw" stroke-width="4" d="M21.500 34A10.500 10.500 0 0 1 28.500 22"/>
+      <rect class="l" x="10" y="40" width="44" height="17" rx="6"/>
+      <rect class="d" x="10" y="48" width="44" height="9" rx="4.500"/>
+      <rect class="w" x="26" y="43" width="12" height="3.400" rx="1.700" opacity=".7"/>
+    </symbol>
+
+    <symbol id="ic-electromenager" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="61" rx="18" ry="2.400"/>
+      <rect class="l" x="12" y="4" width="40" height="55" rx="9"/>
+      <path class="m" d="M44 4H43A9 9 0 0 1 52 13V50A9 9 0 0 1 43 59H44Z" opacity=".55"/>
+      <rect class="d" x="12" y="15" width="40" height="3"/>
+      <circle class="e" cx="21" cy="10" r="2.800"/><rect class="d" x="28" y="8" width="16" height="4" rx="2"/>
+      <circle class="d" cx="32" cy="38" r="15"/>
+      <circle class="m" cx="32" cy="38" r="11"/>
+      <path class="sw" stroke-width="3" d="M24 40Q28 35 32 40T40 40" stroke-opacity=".9"/>
+      <path class="sw" stroke-width="3.200" d="M22 31A11 11 0 0 1 28 27" stroke-opacity=".7"/>
+      <path class="sw" stroke-width="3" d="M17 22V26" />
+    </symbol>
+
+    <symbol id="ic-panneaux_solaires" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="36" cy="60.500" rx="20" ry="2.400"/>
+      <circle opacity=".16" cx="15" cy="14" r="13" style="fill:var(--ic-acc)"/>
+      <circle class="e" cx="15" cy="14" r="7.500"/>
+      <path class="se" stroke-width="3" d="M15 1V3M2 14H4M5.500 4.500L7 6M24.500 4.500L23 6M26 14H28"/>
+      <path class="sd" stroke-width="4.500" d="M33 42V55M24 56H44"/>
+      <path fill="#2A5D9F" stroke="#2A5D9F" stroke-width="3" stroke-linejoin="round" d="M13 41L22 21H58L50 41Z"/>
+      <path fill="none" stroke="#9CC3EE" stroke-width="2.200" stroke-linecap="round" d="M31 22L26 40M44 22L38 40M16.500 31H55"/>
+      <path class="sw" stroke-width="3" d="M24 25L21 33" />
+      <path fill="#fff" opacity=".3" d="M22 21H58L56 25H20Z"/>
+    </symbol>
+
+    <symbol id="ic-informaticien" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="60" rx="25" ry="2.400"/>
+      <rect class="d" x="10" y="8" width="44" height="32" rx="7"/>
+      <rect class="l" x="14.500" y="12.500" width="35" height="23" rx="3.500"/>
+      <path class="sm" stroke-width="3" d="M20 19H30M20 25H36"/>
+      <path class="se" stroke-width="3" d="M24 31H28"/>
+      <path class="sw" stroke-width="3.200" d="M40 17L36 33" />
+      <path class="m" d="M3 44H61L57 54A3 3 0 0 1 54 56H10A3 3 0 0 1 7 54Z"/>
+      <path class="l" d="M3 44H61L60 47H4Z"/>
+      <rect class="d" x="25" y="44" width="14" height="4" rx="2"/>
+    </symbol>
+
+    <symbol id="ic-reparation_telephone" class="ic" viewBox="0 0 64 64">
+      <ellipse class="s" cx="34" cy="61" rx="17" ry="2.400"/>
+      <rect class="d" x="13" y="3" width="30" height="56" rx="8"/>
+      <rect fill="#fff" x="17.500" y="9" width="21" height="42" rx="4"/>
+      <path d="M17.500 38L38.500 24V30L17.500 44Z" fill="var(--l)" opacity=".7"/>
+      <path d="M29 9L25 22L32 28L24 38L29 51" fill="none" stroke="var(--d)" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32 28L38 31" fill="none" stroke="var(--d)" stroke-width="1.800" stroke-linecap="round"/>
+      <circle cx="24" cy="18" r="2.600" style="fill:var(--ic-acc)"/>
+      <rect class="d" x="23" y="5" width="10" height="2" rx="1" opacity=".6"/>
+      <g transform="rotate(36 51 40)"><rect x="46.500" y="30" width="9" height="15" rx="4.500" style="fill:var(--ic-acc)"/><path d="M49 33V41" stroke="#fff" stroke-opacity=".55" stroke-width="2.200" stroke-linecap="round"/><rect x="49" y="44" width="4" height="17" rx="2" fill="#7C8B99"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- PEOPLE (faceless flat figures, feet at origin) reused by hero and provider cards -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="fig-plumber">
+      <ellipse cx="4" cy="2" rx="40" ry="4" fill="#2B1D17" opacity=".1"/>
+      <path d="M-12 -34L16 -20L-4 -6" fill="none" stroke="#164B7D" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="-9" cy="-3" rx="11" ry="6" fill="#2B1D17"/>
+      <path d="M-12 -34L-2 -72" stroke="#1F5C99" stroke-width="27" stroke-linecap="round"/>
+      <path d="M-14 -50L-8 -66" stroke="#78AEE6" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+      <path d="M0 -68L34 -52" stroke="#F1C4A0" stroke-width="8" stroke-linecap="round"/>
+      <path d="M-2 -69L10 -63" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+      <circle cx="2" cy="-88" r="12" fill="#F1C4A0"/>
+      <path d="M-10 -90a12 12 0 0 1 24 0Z" style="fill:var(--ic-acc)"/>
+      <path d="M33 -52L52 -41" stroke="#2B1D17" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="54" cy="-40" r="6" fill="none" stroke-width="4" style="stroke:var(--ic-acc)"/>
+    </g>
+    <g id="fig-painter">
+      <ellipse cx="2" cy="2" rx="26" ry="4" fill="#2B1D17" opacity=".1"/>
+      <path d="M-7 -50V-8M8 -50V-8" stroke="#E5CFC2" stroke-width="15" stroke-linecap="round"/>
+      <path d="M-7 -50V-8M8 -50V-8" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+      <rect x="-19" y="-8" width="16" height="9" rx="4.500" fill="#2B1D17"/><rect x="2" y="-8" width="16" height="9" rx="4.500" fill="#2B1D17"/>
+      <path d="M0 -52V-90" stroke="#E5CFC2" stroke-width="29" stroke-linecap="round"/>
+      <path d="M0 -52V-90" stroke="#fff" stroke-width="26" stroke-linecap="round"/>
+      <path d="M-8 -66l6 8M6 -76l5 7" stroke="#EC7FA2" stroke-width="4" stroke-linecap="round"/>
+      <path d="M8 -86L34 -102" stroke="#F1C4A0" stroke-width="8" stroke-linecap="round"/>
+      <path d="M8 -86L20 -93" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+      <circle cx="0" cy="-106" r="12" fill="#F1C4A0"/>
+      <path d="M-12 -108a12 12 0 0 1 24 0Z" fill="#fff"/><path d="M-12 -108h24" stroke-width="3" style="stroke:var(--ic-acc)"/>
+      <rect x="28" y="-122" width="32" height="14" rx="7" style="fill:var(--ic-acc)"/><path d="M33 -118H52" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+      <path d="M44 -108V-102H36" fill="none" stroke="#2B1D17" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="fig-electrician">
+      <ellipse cx="0" cy="2" rx="36" ry="4" fill="#2B1D17" opacity=".1"/>
+      <path d="M-20 0L-10 -122M20 0L10 -122" stroke="#B3A398" stroke-width="6" stroke-linecap="round"/>
+      <path d="M-18 -18H18M-16 -48H16M-13 -78H13M-11 -106H11" stroke="#8C7B6F" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-6 -50V-32M6 -50V-32" stroke="#2B1D17" stroke-width="12" stroke-linecap="round"/>
+      <rect x="-14" y="-36" width="12" height="7" rx="3.500" style="fill:var(--ic-acc)"/><rect x="2" y="-36" width="12" height="7" rx="3.500" style="fill:var(--ic-acc)"/>
+      <path d="M0 -66V-98" stroke="#fff" stroke-width="26" stroke-linecap="round"/>
+      <path d="M0 -70V-96" stroke="#F2B63C" stroke-width="26" stroke-linecap="round"/>
+      <path d="M-4 -74V-92M4 -74V-92" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+      <path d="M6 -96L22 -126" stroke="#F1C4A0" stroke-width="8" stroke-linecap="round"/>
+      <path d="M6 -96L13 -108" stroke="#F2B63C" stroke-width="12" stroke-linecap="round"/>
+      <circle cx="0" cy="-116" r="11" fill="#F1C4A0"/>
+      <path d="M-12 -118a12 12 0 0 1 24 0Z" fill="#F2B63C"/><rect x="-14" y="-119" width="28" height="4" rx="2" fill="#8A5A00"/>
+    </g>
+  </defs>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a href="#" class="logo" aria-label="Wasla">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#logo"/></svg>
+      <span>Wasla</span>
+    </a>
+    <nav class="main" aria-label="Navigation principale" data-i18n-aria="nav_main">
+      <a href="#" aria-current="page" data-i18n="home">Accueil</a>
+      <a href="#" data-i18n="search">Rechercher</a>
+      <a href="#" data-i18n="messages">Messages</a>
+      <a href="#" data-i18n="profile">Mon profil</a>
+    </nav>
+    <div class="top-actions">
+      <button class="lang" id="lang" type="button" aria-label="Changer la langue / تغيير اللغة">
+        <svg class="i" style="width:18px;height:18px" aria-hidden="true"><use href="#i-globe"/></svg>
+        <span><b id="lang-fr">FR</b> | <span id="lang-ar">AR</span></span>
+      </button>
+      <a href="#" class="btn btn-ghost" data-i18n="login">Connexion</a>
+      <a href="#" class="btn btn-primary btn-signup" data-i18n="signup">S'inscrire</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="wrap">
+      <div class="txt">
+        <h1 id="h-hero" class="rise" style="--i:0" data-i18n="hero_title">De quoi avez-vous besoin ?</h1>
+        <form class="search rise" style="--i:1" role="search" onsubmit="return false">
+          <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+          <label for="q" class="sr" data-i18n="search_label">Rechercher un service</label>
+          <input id="q" type="search" placeholder="Rechercher un service..." data-i18n-ph="search_ph" autocomplete="off">
+          <button class="btn btn-primary" type="submit" aria-label="Rechercher" data-i18n-aria="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span class="t" data-i18n="search_btn">Rechercher</span></button>
+        </form>
+        <button class="chip rise" style="--i:2" type="button">
+          <svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>
+          <span data-i18n="wilaya">Toutes les wilayas</span>
+          <svg class="i" aria-hidden="true"><use href="#i-down"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-cats">
+    <div class="wrap">
+      <h2 id="h-cats" data-i18n="cats_title">Explorer les catégories</h2>
+      <div class="cats">
+        <a class="tile t-sky rise" style="--i:0" href="#"><span class="lbl" data-i18n="cat_plombier">Plombier</span><svg class="ill" aria-hidden="true"><use href="#ic-plombier"/></svg></a>
+        <a class="tile t-sun rise" style="--i:1" href="#"><span class="lbl" data-i18n="cat_electricien">Électricien</span><svg class="ill" aria-hidden="true"><use href="#ic-electricien"/></svg></a>
+        <a class="tile t-sage rise" style="--i:2" href="#"><span class="lbl" data-i18n="cat_climaticien">Climaticien</span><svg class="ill" aria-hidden="true"><use href="#ic-climaticien"/></svg></a>
+        <a class="tile t-rose rise" style="--i:3" href="#"><span class="lbl" data-i18n="cat_peintre">Peintre</span><svg class="ill" aria-hidden="true"><use href="#ic-peintre"/></svg></a>
+        <a class="tile t-lilac rise" style="--i:4" href="#"><span class="lbl" data-i18n="cat_serrurier">Serrurier</span><svg class="ill" aria-hidden="true"><use href="#ic-serrurier"/></svg></a>
+        <a class="tile t-peach rise" style="--i:5" href="#"><span class="lbl" data-i18n="cat_macon">Maçon</span><svg class="ill" aria-hidden="true"><use href="#ic-macon"/></svg></a>
+        <a class="tile t-sky rise" style="--i:6" href="#"><span class="lbl" data-i18n="cat_informaticien">Informatique & Réseaux</span><svg class="ill" aria-hidden="true"><use href="#ic-informaticien"/></svg></a>
+        <button class="tile more rise" style="--i:7;border:0;font:inherit;text-align:start;cursor:pointer;color:#fff" type="button" id="open-all" aria-haspopup="dialog">
+          <span class="lbl"><span data-i18n="c_other">Autres</span><span class="sub" data-i18n="c_count">19 métiers</span></span>
+          <span class="mosaic" aria-hidden="true"><i class="t-sky"></i><i class="t-sun"></i><i class="t-sage"></i><i></i></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="h-pop">
+    <div class="wrap">
+      <h2 id="h-pop" data-i18n="pop_title">Prestataires populaires</h2>
+      <div class="cards">
+        <!-- Provider card scenes: placeholders. Replace the <svg> with a real <img class="slot-img"> (4:3). -->
+        <a class="card t-sky rise" style="--i:0" href="#">
+          <div class="img"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration : plombier au travail">
+            <rect width="400" height="300" fill="#DDEBFA"/>
+            <rect y="238" width="400" height="62" fill="#B9D5F3"/><rect y="234" width="400" height="6" fill="#9FC3EA"/>
+            <rect x="40" y="34" width="86" height="104" rx="10" fill="#fff"/><path d="M83 34V138M40 86H126" stroke="#DDEBFA" stroke-width="5"/><rect x="40" y="34" width="86" height="104" rx="10" fill="none" stroke="#B9D5F3" stroke-width="6"/>
+            <path d="M52 118L72 60" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+            <rect x="200" y="100" width="130" height="12" rx="6" fill="#78AEE6"/>
+            <path d="M214 112V132M316 112V132" stroke="#78AEE6" stroke-width="6"/><ellipse cx="265" cy="140" rx="46" ry="8" fill="#B9D5F3"/>
+            <rect x="196" y="164" width="150" height="14" rx="6" fill="#fff"/>
+            <rect x="196" y="176" width="150" height="62" rx="6" fill="#fff"/><rect x="196" y="176" width="150" height="62" rx="6" fill="none" stroke="#B9D5F3" stroke-width="3"/>
+            <path d="M240 176V238" stroke="#B9D5F3" stroke-width="3"/>
+            <path d="M270 180V206H300V222" fill="none" stroke="#78AEE6" stroke-width="10" stroke-linejoin="round"/><circle cx="270" cy="206" r="0"/>
+            <path d="M300 222V232" stroke-width="3" stroke-dasharray="1 8" stroke-linecap="round" style="stroke:var(--ic-acc)"/>
+            <path d="M293 236a5 7 0 0 0 14 0C307 230 300 226 300 226S293 230 293 236Z" fill="#78AEE6" opacity=".9"/>
+            <rect x="228" y="140" width="12" height="20" fill="#B9D5F3"/>
+            <use href="#fig-plumber" transform="translate(150 236) scale(1.55)"/>
+          </svg></div>
+          <div class="body"><h3 data-i18n="cat_plombier">Plombier</h3>
+            <div class="row"><span class="loc"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span data-i18n="w_alger">Alger</span></span><span class="badge"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="verified">Vérifié</span></span></div></div>
+        </a>
+        <a class="card t-rose rise" style="--i:1" href="#">
+          <div class="img"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration : peintre au travail">
+            <rect width="400" height="300" fill="#FDE0E8"/>
+            <rect y="238" width="400" height="62" fill="#F8B9CC"/><rect y="234" width="400" height="6" fill="#EC9DB7"/>
+            <rect x="214" y="26" width="168" height="186" rx="8" fill="#F8B9CC"/>
+            <rect x="214" y="26" width="168" height="186" rx="8" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 11" stroke-linecap="round"/>
+            <path d="M236 40V198" stroke="#fff" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/>
+            <path d="M40 120h60M40 150h40" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+            <rect x="52" y="190" width="54" height="48" rx="6" fill="#B02A52"/><rect x="52" y="186" width="54" height="10" rx="5" fill="#F8B9CC"/><rect x="58" y="206" width="42" height="9" rx="3" fill="#FDE0E8" opacity=".5"/>
+            <path d="M52 196Q79 182 106 196" fill="none" stroke="#2B1D17" stroke-width="3" opacity=".5"/>
+            <use href="#fig-painter" transform="translate(150 240) scale(1.62)"/>
+          </svg></div>
+          <div class="body"><h3 data-i18n="cat_peintre">Peintre</h3>
+            <div class="row"><span class="loc"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span data-i18n="w_oran">Oran</span></span><span class="badge"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="verified">Vérifié</span></span></div></div>
+        </a>
+        <a class="card t-sun rise" style="--i:2" href="#">
+          <div class="img"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration : électricien au travail">
+            <rect width="400" height="300" fill="#FFF0C2"/>
+            <rect y="238" width="400" height="62" fill="#FFDD82"/><rect y="234" width="400" height="6" fill="#F2C95A"/>
+            <path d="M270 0V50" stroke="#8A5A00" stroke-width="4"/><circle cx="270" cy="66" r="22" fill="#fff"/><circle cx="270" cy="66" r="42" fill="#fff" opacity=".35"/><rect x="258" y="46" width="24" height="10" rx="3" fill="#8A5A00"/>
+            <path d="M262 62Q266 52 276 54" fill="none" stroke="#FFDD82" stroke-width="4" stroke-linecap="round"/>
+            <rect x="318" y="108" width="62" height="86" rx="8" fill="#8A5A00"/><rect x="326" y="116" width="46" height="70" rx="5" fill="#FFF0C2"/>
+            <rect x="334" y="126" width="10" height="22" rx="3" style="fill:var(--ic-acc)"/><rect x="350" y="126" width="10" height="22" rx="3" fill="#8A5A00"/><rect x="334" y="156" width="26" height="6" rx="3" fill="#F2B63C"/>
+            <path d="M350 108V80Q350 60 330 56" fill="none" stroke="#8A5A00" stroke-width="4"/>
+            <rect x="40" y="46" width="70" height="84" rx="8" fill="#fff" opacity=".7"/><path d="M52 118L84 64" stroke="#FFF0C2" stroke-width="8" stroke-linecap="round"/>
+            <use href="#fig-electrician" transform="translate(150 240) scale(1.5)"/>
+          </svg></div>
+          <div class="body"><h3 data-i18n="cat_electricien">Électricien</h3>
+            <div class="row"><span class="loc"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg><span data-i18n="w_constantine">Constantine</span></span><span class="badge"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="verified">Vérifié</span></span></div></div>
+        </a>
+      </div>
+      <div class="see-all"><a href="#"><span data-i18n="see_all">Voir tout</span><svg class="i flip" aria-hidden="true"><use href="#i-chev"/></svg></a></div>
+    </div>
+  </section>
+
+  <!-- HERO ILLUSTRATION SLOT (4:3). Mobile: last block (user order). Desktop: placed beside the heading. Swap the <svg> for <img class="slot-img" src alt>. -->
+  <section class="hero-block" aria-label="Illustration">
+    <div class="wrap">
+      <div class="hero-art rise" style="--i:2">
+        <svg class="scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration : artisans au travail dans un appartement" data-i18n-aria="hero_alt">
+          <rect width="400" height="300" fill="#FFE9DD"/>
+          <rect y="236" width="400" height="64" fill="#F4C4AA"/><rect y="232" width="400" height="6" fill="#E9AF92"/>
+          <!-- fresh paint wall -->
+          <rect x="22" y="40" width="108" height="170" rx="8" fill="#FFF0C2"/>
+          <path d="M34 54V190" stroke="#fff" stroke-opacity=".6" stroke-width="9" stroke-linecap="round"/>
+          <!-- window -->
+          <rect x="146" y="30" width="82" height="86" rx="8" fill="#DDEBFA"/><path d="M187 30V116M146 73H228" stroke="#fff" stroke-width="5"/><rect x="146" y="30" width="82" height="86" rx="8" fill="none" stroke="#fff" stroke-width="6"/>
+          <!-- vanity + basin -->
+          <rect x="196" y="150" width="104" height="9" rx="4.500" fill="#fff"/>
+          <rect x="198" y="158" width="100" height="74" rx="5" fill="#B9D5F3"/><path d="M248 158V232" stroke="#fff" stroke-width="3"/>
+          <path d="M226 100V150M270 100V150" stroke="#78AEE6" stroke-width="0"/>
+          <rect x="228" y="136" width="40" height="14" rx="6" fill="#fff"/><path d="M248 126V136" stroke="#78AEE6" stroke-width="5" stroke-linecap="round"/><path d="M248 126H258" stroke="#78AEE6" stroke-width="5" stroke-linecap="round"/>
+          <!-- wall lamp -->
+          <circle cx="352" cy="82" r="30" fill="#FFF0C2" opacity=".7"/><circle cx="352" cy="82" r="13" fill="#fff"/><rect x="344" y="94" width="16" height="9" rx="3" fill="#8A5A00"/>
+          <!-- plant -->
+          <path d="M386 232v-30" stroke="#1F6B45" stroke-width="4" stroke-linecap="round"/><ellipse cx="380" cy="196" rx="7" ry="14" fill="#3E9B6B" transform="rotate(-22 380 196)"/><ellipse cx="394" cy="200" rx="6" ry="12" fill="#2E8458" transform="rotate(20 394 200)"/><rect x="376" y="220" width="20" height="16" rx="5" style="fill:var(--ic-acc)"/>
+          <use href="#fig-painter" transform="translate(76 234) scale(1.05)"/>
+          <use href="#fig-plumber" transform="translate(172 234) scale(.95)"/>
+          <use href="#fig-electrician" transform="translate(335 236) scale(1.02)"/>
+        </svg>
+        <span class="cap" data-i18n="hero_cap">Réparation et entretien</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="#" class="logo" aria-label="Wasla"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#logo"/></svg><span>Wasla</span></a>
+    <a href="#" data-i18n="f_terms">Conditions d'utilisation</a>
+    <a href="#" data-i18n="f_contact">Contact</a>
+  </div>
+</footer>
+
+<nav class="bottom" aria-label="Navigation mobile" data-i18n-aria="nav_mobile">
+  <a href="#" aria-current="page"><span class="pill"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg></span><span data-i18n="home">Accueil</span></a>
+  <a href="#"><span class="pill"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></span><span data-i18n="search">Rechercher</span></a>
+  <a href="#"><span class="pill"><svg class="i" aria-hidden="true"><use href="#i-msg"/></svg></span><span data-i18n="messages">Messages</span></a>
+  <a href="#"><span class="pill"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></span><span data-i18n="profile">Mon profil</span></a>
+</nav>
+
+
+<button class="lab-fab" id="lab-fab" type="button" aria-expanded="false" aria-controls="lab"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Atelier de couleurs</button>
+<section class="lab" id="lab" role="dialog" aria-label="Atelier de couleurs" lang="fr" dir="ltr">
+  <div class="lab-h">
+    <div class="ttl"><b>Atelier de couleurs</b><small id="lab-name">Palette</small></div>
+    <span class="lab-sum" id="lab-sum" title="Paires de couleurs qui respectent 4,5:1">Contraste</span>
+    <button class="lab-x" id="lab-close" type="button" aria-label="Réduire l'atelier">Réduire</button>
+  </div>
+  <div class="lab-tabs" role="tablist" id="lab-tabs">
+    <button role="tab" data-t="pal" aria-selected="true">Palettes</button>
+    <button role="tab" data-t="col" aria-selected="false">Couleurs</button>
+    <button role="tab" data-t="ctr" aria-selected="false">Contraste</button>
+    <button role="tab" data-t="opt" aria-selected="false">Options</button>
+    <button role="tab" data-t="css" aria-selected="false">Valeurs</button>
+  </div>
+  <div class="lab-pane on" data-p="pal"><p class="lab-note">Touchez une palette : toute la page change. Une couleur principale, des neutres, au plus un accent.</p><div class="lab-pals" id="lab-pals"></div></div>
+  <div class="lab-pane" data-p="col"><p class="lab-note">Modifiez chaque couleur à la main (sélecteur ou code hexadécimal).</p><div id="lab-tk"></div></div>
+  <div class="lab-pane" data-p="ctr"><p class="lab-note">Rapport de contraste calculé en direct (formule WCAG). Seuil lisible : 4,5:1.</p><div id="lab-cr"></div></div>
+  <div class="lab-pane" data-p="opt">
+    <h4>Style des tuiles</h4>
+    <div class="seg" id="o-tile"><button type="button" data-v="A">A : blanc</button><button type="button" data-v="B">B : gris</button></div>
+    <h4>Couleur du bandeau</h4>
+    <div class="seg hd" id="o-hdr"><button type="button" data-v="1">1 Clair<i></i></button><button type="button" data-v="2">2 Principale<i></i></button><button type="button" data-v="3">3 Foncée<i></i></button><button type="button" data-v="4">4 Encre<i></i></button><button type="button" data-v="5">5 Accent<i></i></button></div>
+    <h4>Icônes des tuiles</h4>
+    <div class="seg" id="o-ico"><button type="button" data-v="orig">Couleurs d'origine</button><button type="button" data-v="mono">Monochrome (principale)</button></div>
+    <h4>Illustrations (cartes et accueil)</h4>
+    <div class="seg" id="o-ill"><button type="button" data-v="orig">Origine</button><button type="button" data-v="calm">Atténuées</button></div>
+    <p class="lab-note">Limites : le mode monochrome recolore les tons clair, moyen, foncé et l'accent des icônes. Les teintes fixes (gris métal, blanc) et les scènes illustrées gardent leur couleur ; « Atténuées » ne fait que réduire leur saturation.</p>
+  </div>
+  <div class="lab-pane" data-p="css"><p class="lab-note">Valeurs actuelles, à copier.</p><textarea class="lab-ta" id="lab-ta" readonly aria-label="Variables CSS de la palette"></textarea><p class="lab-msg" id="lab-msg" role="status"></p></div>
+  <div class="lab-act"><button type="button" id="b-cmp">Comparer</button><button type="button" class="pri" id="b-copy">Copier les valeurs</button><button type="button" id="b-reset">Réinitialiser</button></div>
+</section>
+<div class="lab-cmp" id="lab-cmp" role="dialog" aria-label="Comparer les palettes" lang="fr" dir="ltr">
+  <div class="cmp-h"><b>Comparer les palettes</b><button type="button" id="cmp-close">Fermer</button></div>
+  <div class="cmp-strip" id="cmp-strip"></div>
+</div>
+
+
+<dialog class="sheet" id="all" aria-labelledby="all-t">
+  <div class="sheet-head">
+    <div><h2 id="all-t" data-i18n="all_title">Toutes les catégories</h2><p data-i18n="c_count">19 métiers</p></div>
+    <button class="x" type="button" id="close-all" aria-label="Fermer" data-i18n-aria="close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="sheet-body" id="all-body"></div>
+</dialog>
+
+<script>
+/* Category labels FR and AR are the real ones from src/locales; cluster AR labels are NEW (not in the project) = unreviewed */
+const CATS=[
+ ['plombier','plomberie','sky','Plombier','سبّاك'],['electricien','electricite','sun','Électricien','كهربائي'],
+ ['climaticien','froid','sage','Climaticien','تقني تكييف'],['frigoriste','froid','sky','Frigoriste','تقني تبريد'],
+ ['macon','gros_oeuvre','peach','Maçon','بنّاء'],['carreleur','gros_oeuvre','sage','Carreleur','فنّي بلاط'],['etancheur','gros_oeuvre','sky','Étancheur','عازل'],
+ ['peintre','finitions','rose','Peintre','دهّان'],['platrier','finitions','peach','Plâtrier','جبّاس'],['menuisier','finitions','sun','Menuisier bois','نجّار خشب'],
+ ['menuisier_alu','finitions','lilac','Menuisier aluminium','نجّار ألمنيوم'],['serrurier','finitions','lilac','Serrurier','قفّال'],['vitrier','finitions','sky','Vitrier','زجّاج'],
+ ['cameras','securite','lilac','Caméras & Vidéosurveillance','كاميرات ومراقبة'],['alarmes','securite','rose','Alarmes & Contrôle d\'accès','إنذار وتحكم في الوصول'],
+ ['electromenager','equipements','sage','Réparation électroménager','إصلاح أجهزة كهرومنزلية'],['panneaux_solaires','equipements','sun','Panneaux solaires','طاقة شمسية'],
+ ['informaticien','informatique','sky','Informatique & Réseaux','إعلام آلي وشبكات'],['reparation_telephone','informatique','rose','Réparation téléphone','إصلاح هواتف']
+];
+const CL=[['plomberie','Plomberie','السباكة'],['electricite','Électricité','الكهرباء'],['froid','Climatisation & Froid','التكييف والتبريد'],['gros_oeuvre','Gros œuvre','الأشغال الكبرى'],['finitions','Finitions','التشطيبات'],['securite','Sécurité électronique','الأمن الإلكتروني'],['equipements','Équipements','التجهيزات'],['informatique','Informatique','المعلوماتية']];
+const T={
+ fr:{home:"Accueil",search:"Rechercher",messages:"Messages",profile:"Mon profil",login:"Connexion",signup:"S'inscrire",
+  hero_title:"De quoi avez-vous besoin ?",search_label:"Rechercher un service",search_ph:"Rechercher un service...",search_btn:"Rechercher",wilaya:"Toutes les wilayas",
+  hero_alt:"Illustration : artisans au travail dans un appartement",hero_cap:"Réparation et entretien",nav_main:"Navigation principale",nav_mobile:"Navigation mobile",
+  cats_title:"Explorer les catégories",c_other:"Autres",c_count:"19 métiers",all_title:"Toutes les catégories",close:"Fermer",
+  pop_title:"Prestataires populaires",w_alger:"Alger",w_oran:"Oran",w_constantine:"Constantine",verified:"Vérifié",see_all:"Voir tout",
+  f_terms:"Conditions d'utilisation",f_contact:"Contact"},
+ ar:{home:"الرئيسية",search:"بحث",messages:"الرسائل",profile:"ملفي",login:"تسجيل الدخول",signup:"إنشاء حساب",
+  hero_title:"ماذا تحتاج؟",search_label:"ابحث عن خدمة",search_ph:"ابحث عن خدمة...",search_btn:"بحث",wilaya:"كل الولايات",
+  hero_alt:"رسم توضيحي: حرفيون يعملون داخل شقة",hero_cap:"إصلاح وصيانة",nav_main:"التنقل الرئيسي",nav_mobile:"التنقل في الهاتف",
+  cats_title:"استكشف الفئات",c_other:"أخرى",c_count:"19 مهنة",all_title:"كل الفئات",close:"إغلاق",
+  pop_title:"مقدمو الخدمات الأكثر طلبًا",w_alger:"الجزائر",w_oran:"وهران",w_constantine:"قسنطينة",verified:"موثّق",see_all:"عرض الكل",
+  f_terms:"شروط الاستخدام",f_contact:"اتصل بنا"}
+};
+function render(l){
+  const i=l==='ar'?4:3, ci=l==='ar'?2:1;
+  const lab={};CATS.forEach(c=>lab['cat_'+c[0]]=c[i]);
+  Object.assign(T[l],lab);
+  T[l].cat_informaticien=CATS[17][i];
+  document.getElementById('all-body').innerHTML=CL.map(c=>`<div class="cl"><h3>${c[ci]}</h3><ul>`+
+    CATS.filter(x=>x[1]===c[0]).map(x=>`<li><a href="#" class="t-${x[2]}"><span class="mi"><svg class="ic" aria-hidden="true"><use href="#ic-${x[0]}"/></svg></span><span>${x[i]}</span></a></li>`).join('')+`</ul></div>`).join('');
+}
+function setLang(l){
+  render(l);
+  const d=T[l],h=document.documentElement;
+  h.lang=l;h.dir=l==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(e=>{if(d[e.dataset.i18n]!==undefined)e.textContent=d[e.dataset.i18n]});
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder=d[e.dataset.i18nPh]);
+  document.querySelectorAll('[data-i18n-aria]').forEach(e=>e.setAttribute('aria-label',d[e.dataset.i18nAria]));
+  const f=document.getElementById('lang-fr'),a=document.getElementById('lang-ar');
+  f.style.color=l==='fr'?'var(--h-lang-on)':'inherit';a.style.color=l==='ar'?'var(--h-lang-on)':'inherit';
+  f.style.fontWeight=l==='fr'?'800':'500';a.style.fontWeight=l==='ar'?'800':'500';
+}
+/* the "Informatique & Réseaux" tile label uses the full real name */
+document.getElementById('lang').addEventListener('click',()=>setLang(document.documentElement.lang==='fr'?'ar':'fr'));
+const dlg=document.getElementById('all');
+document.getElementById('open-all').addEventListener('click',()=>dlg.showModal());
+document.getElementById('close-all').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+const top_=document.getElementById('top');
+addEventListener('scroll',()=>top_.classList.toggle('scrolled',scrollY>8),{passive:true});
+setLang('fr');
+/* ===== ATELIER DE COULEURS : logic ===== */
+(function(){
+const R=document.documentElement,q=new URLSearchParams(location.search);
+const EMBED=q.get('mk')==='0';
+if(EMBED)R.classList.add('lab-hide');
+const OK='#1F6B45',OKBG='#DCF1E5';
+const P=(id,name,why,primary,primaryDark,primaryText,primarySoft,onPrimary,accent,hdrBg,ink,muted,line,tileB)=>({id,name,why,c:{primary,primaryDark,primaryText,primarySoft,onPrimary,accent,hdrBg,ink,muted,line,tileB,ok:OK,okBg:OKBG}});
+const PRESETS=[
+ P('braise','Braise (actuelle)','La couleur actuelle : chaleureuse et reconnaissable, mais forte sur de grandes surfaces.','#CF3C16','#A82E0E','#CF3C16','#FFE6DA','#FFFFFF','#E8551F','#FFF3E8','#2B1D17','#6B5A52','#F0E2D9','#F6F4F2'),
+ P('brique','Brique & sable','Terre cuite plus profonde et posée : rassure, avec un sable doré en appoint.','#B5472A','#8A3219','#B5472A','#F8E4DA','#FFFFFF','#C98A3B','#F7ECE4','#2A1E1A','#6A5850','#EADBD1','#F4F1EE'),
+ P('safran','Safran','Orange solaire et optimiste ; texte foncé sur les boutons, car le blanc serait illisible.','#F59A0C','#C26A00','#A84F05','#FFF0D4','#2A2118','#C2410C','#FFF6E3','#2A2118','#6B5D4C','#F0E3CC','#F5F2EC'),
+ P('sarcelle','Sarcelle & corail','Bleu-vert sérieux, comme les icônes de plomberie que vous aimez, relevé d\'un corail chaleureux.','#1B6F7A','#0F4F58','#1B6F7A','#DDF0F1','#FFFFFF','#E8573A','#EAF5F5','#14262B','#4E6368','#D6E6E7','#F1F5F5'),
+ P('vert','Vert profond & ocre','Vert de confiance et de durée, avec un ocre chaud pour les touches d\'accent.','#1F6B4A','#14513A','#1F6B4A','#DFF0E6','#FFFFFF','#D9932B','#EEF4EC','#17261E','#53665B','#D9E5DC','#F2F5F1'),
+ P('marine','Marine & orange','Le bleu marine inspire le sérieux ; l\'orange apporte l\'énergie du dépannage.','#1E3A6E','#132A52','#1E3A6E','#E1E8F5','#FFFFFF','#F07A1A','#EEF2FA','#111A2E','#4B5873','#D8E0EF','#F2F4F8'),
+ P('prune','Prune & orange','Aubergine premium qui se démarque des concurrents, orange vif en contrepoint.','#6B2D5C','#4D1F42','#6B2D5C','#F1E3EE','#FFFFFF','#EE7B22','#F7EEF5','#24131F','#65505E','#E7D8E3','#F5F1F4'),
+ P('anthracite','Anthracite & orange vif','Gris très sobre, lisible partout ; l\'orange vif ne sert qu\'aux détails.','#2B2F36','#14171B','#2B2F36','#E9EBEE','#FFFFFF','#FF6A1A','#F1F2F4','#14171B','#5A6069','#DFE2E6','#F3F4F5'),
+ P('mediterranee','Méditerranée & terre cuite','Bleu des volets et terre cuite : le duo des maisons blanchies du Maghreb.','#1C5FA8','#134480','#1C5FA8','#DEEAF8','#FFFFFF','#C8643A','#F3F7FB','#14223A','#4F5F78','#DCE6F2','#F3F5F8'),
+ P('encre','Encre & bleu électrique','Presque monochrome : encre et blanc, un seul bleu vif pour guider l\'oeil.','#1A1A1F','#000000','#1A1A1F','#ECECEF','#FFFFFF','#2F6BFF','#F4F4F6','#111114','#5C5C66','#E4E4E8','#F4F4F6')
+];
+const TOK=[
+ ['primary','Couleur principale','Boutons, logo, icônes','--primary'],
+ ['primaryDark','Principale foncée','Survol, titres de listes','--primary-dark'],
+ ['primaryText','Principale pour texte','Liens, onglet actif (lisible sur blanc)','--primary-text'],
+ ['primarySoft','Principale très claire','Fonds doux, survols','--primary-soft'],
+ ['onPrimary','Texte sur principale','Écriture dans les boutons','--on-primary'],
+ ['accent','Accent','Détails des icônes, bandeau 5','--accent'],
+ ['hdrBg','Fond du bandeau clair','Bandeau option 1','--hdr-bg'],
+ ['ink','Texte principal','Titres, texte','--text'],
+ ['muted','Texte atténué','Légendes, lieux','--muted'],
+ ['line','Traits et bordures','Séparateurs, cartes','--line'],
+ ['tileB','Fond des tuiles (style B)','Tuiles grises','--tile-b'],
+ ['ok','Vérifié : texte','Badge vert','--ok'],
+ ['okBg','Vérifié : fond','Fond du badge','--ok-bg']
+];
+const KEY='wasla-lab-a5';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const byId=id=>PRESETS.find(p=>p.id===id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S={preset:'braise',c:clone(PRESETS[0].c),tile:'A',hdr:'1',ico:'orig',ill:'orig'};
+/* load: URL param > storage > default */
+try{ if(!EMBED){const j=JSON.parse(localStorage.getItem(KEY)||'null'); if(j&&j.c)S=Object.assign(S,j)} }catch(e){}
+if(q.get('p')&&byId(q.get('p'))){S.preset=q.get('p');S.c=clone(byId(q.get('p')).c)}
+['tile','hdr','ico','ill'].forEach(k=>{if(q.get(k))S[k]=q.get(k)});
+if(!/^[AB]$/.test(S.tile))S.tile='A';if(!/^[1-5]$/.test(S.hdr))S.hdr='1';
+/* colour maths (WCAG 2.x) */
+const hex=h=>{h=String(h).trim();if(h[0]!=='#')h='#'+h;if(/^#[0-9a-f]{3}$/i.test(h))h='#'+[...h.slice(1)].map(x=>x+x).join('');return /^#[0-9a-f]{6}$/i.test(h)?h.toUpperCase():null};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const lum=h=>{const[r,g,b]=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+let HV={};/* computed header colours */
+function headerVars(){
+  const c=S.c,m=S.hdr;let H={};
+  if(m==='1'){
+    H={bg:c.hdrBg,fg:c.ink,logo:c.primary,line:c.line,langBg:'#FFFFFF',langBd:c.line,langFg:c.ink,langOn:c.primaryText,loginBg:'#FFFFFF',loginBd:c.primary,loginFg:c.primaryText,signBg:c.primary,signBd:c.primary,signFg:c.onPrimary,nav:c.muted,navOn:c.ink,hvBg:c.primarySoft,hvFg:c.primaryDark,curBg:'transparent'};
+  }else{
+    const bg={2:c.primary,3:c.primaryDark,4:c.ink,5:c.accent}[m];
+    const white=ratio(bg,'#FFFFFF')>=ratio(bg,c.ink)||m==='4';
+    if(white)H={bg,fg:'#FFFFFF',logo:'#FFFFFF',line:'transparent',langBg:'transparent',langBd:'rgba(255,255,255,.9)',langFg:'#FFFFFF',langOn:'#FFFFFF',loginBg:'transparent',loginBd:'#FFFFFF',loginFg:'#FFFFFF',signBg:'#FFFFFF',signBd:'#FFFFFF',signFg:bg,nav:'#FFFFFF',navOn:'#FFFFFF',hvBg:'rgba(255,255,255,.16)',hvFg:'#FFFFFF',curBg:'rgba(255,255,255,.2)'};
+    else H={bg,fg:c.ink,logo:c.ink,line:'transparent',langBg:'#FFFFFF',langBd:'#FFFFFF',langFg:c.ink,langOn:c.ink,loginBg:'#FFFFFF',loginBd:'#FFFFFF',loginFg:c.ink,signBg:c.ink,signBd:c.ink,signFg:'#FFFFFF',nav:c.ink,navOn:c.ink,hvBg:'rgba(255,255,255,.35)',hvFg:c.ink,curBg:'rgba(255,255,255,.4)'};
+  }
+  return H;
+}
+const HMAP={bg:'--h-bg',fg:'--h-fg',logo:'--h-logo',line:'--h-line',langBg:'--h-lang-bg',langBd:'--h-lang-bd',langFg:'--h-lang-fg',langOn:'--h-lang-on',loginBg:'--h-login-bg',loginBd:'--h-login-bd',loginFg:'--h-login-fg',signBg:'--h-sign-bg',signBd:'--h-sign-bd',signFg:'--h-sign-fg',nav:'--h-nav',navOn:'--h-nav-on',hvBg:'--h-nav-hv-bg',hvFg:'--h-nav-hv-fg',curBg:'--h-nav-cur-bg'};
+function apply(save){
+  const c=S.c,st=R.style;
+  TOK.forEach(t=>st.setProperty(t[3],c[t[0]]));
+  st.setProperty('--sh',rgb(c.ink).join(','));st.setProperty('--pr',rgb(c.primary).join(','));
+  HV=headerVars();for(const k in HMAP)st.setProperty(HMAP[k],HV[k]);
+  R.dataset.tile=S.tile;R.dataset.hdr=S.hdr;R.dataset.ico=S.ico;R.dataset.ill=S.ill;
+  /* the language toggle colours are set inline by setLang: refresh */
+  const l=R.lang;const f=$('#lang-fr'),a=$('#lang-ar');if(f&&a){f.style.color=l==='fr'?'var(--h-lang-on)':'inherit';a.style.color=l==='ar'?'var(--h-lang-on)':'inherit'}
+  if(!EMBED){renderUI();if(save!==false)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+}
+const pairs=()=>{const c=S.c;return[
+ ['Bandeau : texte sur fond','texte du bandeau',HV.fg,HV.bg],
+ ['Bandeau : bouton « S\'inscrire »','texte du bouton',HV.signFg,HV.signBg],
+ ['Bouton principal (Rechercher)','texte sur principale',c.onPrimary,c.primary],
+ ['Principale sur blanc (liens, onglet actif)','texte principal en couleur',c.primaryText,'#FFFFFF'],
+ ['Texte atténué sur blanc','lieux, légendes',c.muted,'#FFFFFF'],
+ ['Texte principal sur blanc','titres',c.ink,'#FFFFFF'],
+ ['Badge « Vérifié »','vert sur fond vert clair',c.ok,c.okBg]]};
+function cssText(){
+  const c=S.c,n=S.preset==='custom'?'personnalisée':byId(S.preset).name;
+  let t='/* Wasla - palette '+n+' */\n:root{\n'+TOK.map(x=>'  '+x[3]+': '+c[x[0]]+';').join('\n')+'\n}\n';
+  t+='/* Options : tuiles '+S.tile+', bandeau '+S.hdr+', icônes '+(S.ico==='mono'?'monochromes':'d\'origine')+' */\n';
+  return t;
+}
+let built=false;
+function build(){
+  built=true;
+  $('#lab-pals').innerHTML=PRESETS.map(p=>`<button class="pc" type="button" data-id="${p.id}" aria-pressed="false"><span class="nm">${p.name}</span><span class="sw">${[p.c.primary,p.c.primaryDark,p.c.accent,p.c.primarySoft,p.c.hdrBg].map(x=>`<i style="background:${x}"></i>`).join('')}</span><span class="hx">${[p.c.primary,p.c.primaryDark,p.c.accent].map(x=>`<b>${x}</b>`).join(' ')}</span><span class="why">${p.why}</span></button>`).join('');
+  $('#lab-tk').innerHTML=TOK.map(t=>`<div class="tk"><label for="tk-${t[0]}">${t[1]}<small>${t[2]}</small></label><input type="color" data-k="${t[0]}" aria-label="${t[1]} (sélecteur)"><input type="text" id="tk-${t[0]}" data-k="${t[0]}" maxlength="7" spellcheck="false" autocomplete="off"></div>`).join('');
+  $$('.pc').forEach(b=>b.onclick=()=>{const p=byId(b.dataset.id);S.preset=p.id;S.c=clone(p.c);apply()});
+  $$('#lab-tk input[type=color]').forEach(i=>i.oninput=()=>{S.c[i.dataset.k]=i.value.toUpperCase();S.preset='custom';apply()});
+  $$('#lab-tk input[type=text]').forEach(i=>{i.oninput=()=>{const h=hex(i.value);i.classList.toggle('bad',!h);if(h){S.c[i.dataset.k]=h;S.preset='custom';apply()}};i.onblur=()=>{i.classList.remove('bad');i.value=S.c[i.dataset.k]}});
+  [['o-tile','tile'],['o-hdr','hdr'],['o-ico','ico'],['o-ill','ill']].forEach(([id,k])=>$$('#'+id+' button').forEach(b=>b.onclick=()=>{S[k]=b.dataset.v;apply()}));
+  $$('#lab-tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+  $('#lab-fab').onclick=()=>openLab(true);$('#lab-close').onclick=()=>openLab(false);
+  $('#b-reset').onclick=()=>{S={preset:'braise',c:clone(PRESETS[0].c),tile:'A',hdr:'1',ico:'orig',ill:'orig'};apply();msg('Palette d\'origine rétablie.')};
+  $('#b-copy').onclick=copy;$('#b-cmp').onclick=compare;$('#cmp-close').onclick=()=>{R.classList.remove('cmp-open');$('#cmp-strip').innerHTML=''};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&R.classList.contains('cmp-open'))$('#cmp-close').click()});
+}
+function tab(t){$$('#lab-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.lab-pane').forEach(p=>p.classList.toggle('on',p.dataset.p===t))}
+function openLab(o){R.classList.toggle('lab-open',o);$('#lab-fab').setAttribute('aria-expanded',o)}
+function msg(t){const m=$('#lab-msg');if(m)m.textContent=t}
+function renderUI(){
+  if(!built)build();
+  const c=S.c;
+  $('#lab-name').textContent=S.preset==='custom'?'Palette personnalisée':'Palette : '+byId(S.preset).name;
+  $$('.pc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===S.preset));
+  $$('#lab-tk input').forEach(i=>{if(document.activeElement===i&&i.type==='text')return;i.value=c[i.dataset.k]});
+  [['o-tile','tile'],['o-hdr','hdr'],['o-ico','ico'],['o-ill','ill']].forEach(([id,k])=>$$('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S[k])));
+  const hs={1:c.hdrBg,2:c.primary,3:c.primaryDark,4:c.ink,5:c.accent};$$('#o-hdr button').forEach(b=>b.querySelector('i').style.background=hs[b.dataset.v]);
+  const pr=pairs();let ok=0;
+  $('#lab-cr').innerHTML=pr.map(p=>{const r=ratio(p[2],p[3]),pass=r>=4.5;if(pass)ok++;return `<div class="cr"><div class="s" style="background:${p[3]};color:${p[2]}">Aa</div><div class="t">${p[0]}<small>${p[2].toUpperCase()} sur ${p[3].toUpperCase()}</small></div><div class="v">${r.toFixed(2).replace('.',',')}:1<b class="${pass?'p':'f'}">${pass?'Réussi':'Insuffisant'}</b></div></div>`}).join('');
+  const sm=$('#lab-sum');sm.textContent='Contraste '+ok+'/'+pr.length;sm.className='lab-sum '+(ok===pr.length?'ok':'bad');
+  $('#lab-ta').value=cssText();
+}
+function copy(){
+  const t=cssText();tab('css');const ta=$('#lab-ta');ta.value=t;
+  const fb=()=>{ta.focus();ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}msg(ok?'Copié dans le presse-papiers.':'Copie bloquée par le navigateur : le texte est sélectionné, faites Ctrl+C.')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>msg('Copié dans le presse-papiers.'),fb);else fb();
+}
+function compare(){
+  const ids=[S.preset!=='custom'?S.preset:'braise','sarcelle','mediterranee','brique'];
+  const uniq=[];ids.forEach(i=>{if(!uniq.includes(i))uniq.push(i)});PRESETS.forEach(p=>{if(uniq.length<4&&!uniq.includes(p.id))uniq.push(p.id)});
+  const vw=innerWidth,vh=innerHeight;
+  const s=Math.max(.45,Math.min((vw-32-48)/(4*398),(vh-190)/852,.9));
+  const st=$('#cmp-strip');
+  st.innerHTML=uniq.map((id,n)=>`<div class="cmp-col" style="width:${Math.round(390*s)+8}px"><select data-n="${n}" aria-label="Palette ${n+1}">${PRESETS.map(p=>`<option value="${p.id}"${p.id===id?' selected':''}>${p.name}</option>`).join('')}</select><div class="cmp-ph" style="width:${Math.round(390*s)+8}px;height:${Math.round(844*s)+8}px;border-radius:${Math.round(26*s)}px"><iframe title="Aperçu" loading="eager"></iframe></div><div class="cmp-cap"></div></div>`).join('');
+  const load=col=>{const id=col.querySelector('select').value,p=byId(id),f=col.querySelector('iframe');
+    f.style.transform='scale('+s+')';
+    f.src=location.pathname+'?mk=0&p='+id+'&tile='+S.tile+'&hdr='+S.hdr+'&ico='+S.ico+'&ill='+S.ill+'&lang='+R.lang;
+    col.querySelector('.cmp-cap').innerHTML=[p.c.primary,p.c.primaryDark,p.c.accent].map(x=>`<i style="background:${x}"></i>`).join('')+'<span>'+p.c.primary+' '+p.c.accent+'</span>'};
+  $$('.cmp-col').forEach(col=>{col.querySelector('select').onchange=()=>load(col);load(col)});
+  R.classList.add('cmp-open');
+}
+apply(false);
+if(q.get('lang')==='ar')document.getElementById('lang').click();
+if(!EMBED){const openDefault=q.get('lab')==='1'||(innerWidth>=900&&q.get('lab')!=='0');openLab(openDefault)}
+})();
+
+</script>
+</body>
+</html>
