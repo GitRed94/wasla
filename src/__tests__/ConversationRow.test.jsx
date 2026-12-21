@@ -47,3 +47,10 @@ test('click calls onOpen with the row id', () => {
   fireEvent.click(screen.getByRole('button'))
   expect(onOpen).toHaveBeenCalledWith('c1')
 })
+
+test('button has a visible keyboard focus ring', () => {
+  setup({})
+  const btn = screen.getByRole('button')
+  expect(btn).toHaveClass('focus-visible:ring-2')
+  expect(btn).toHaveClass('focus-visible:ring-primary')
+})

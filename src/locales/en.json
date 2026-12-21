@@ -6,7 +6,6 @@
     "login": "Login",
     "register": "Sign up",
     "logout": "Logout",
-    "dashboard": "Dashboard",
     "my_profile": "My Profile",
     "messages": "Messages",
     "unread_messages": "Unread messages: {{count}}"
@@ -154,7 +153,6 @@
     "empty": "No conversations yet.",
     "type_message": "Type a message...",
     "send": "Send",
-    "you": "You",
     "loading": "Loading...",
     "empty_title": "No conversations yet",
     "empty_client": "Contact a provider to start a conversation.",
@@ -163,8 +161,6 @@
     "unknown_provider": "Provider"
   },
   "dashboard": {
-    "title": "Dashboard",
-    "requests": "Received requests",
     "empty": "No requests received yet.",
     "client_label": "Client",
     "views_label": "Profile views",
@@ -191,7 +187,6 @@
     "uploading": "Uploading..."
   },
   "profile_setup": {
-    "title": "Set up my profile",
     "display_name": "Display name",
     "bio": "About me (optional)",
     "bio_placeholder": "Describe your experience and specialties...",

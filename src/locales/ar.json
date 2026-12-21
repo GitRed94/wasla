@@ -6,7 +6,6 @@
     "login": "تسجيل الدخول",
     "register": "إنشاء حساب",
     "logout": "خروج",
-    "dashboard": "لوحة التحكم",
     "my_profile": "ملفي",
     "messages": "الرسائل",
     "unread_messages": "الرسائل غير المقروءة: {{count}}"
@@ -154,7 +153,6 @@
     "empty": "لا توجد محادثات بعد.",
     "type_message": "اكتب رسالة...",
     "send": "إرسال",
-    "you": "أنت",
     "loading": "جارٍ التحميل...",
     "empty_title": "لا توجد محادثات بعد",
     "empty_client": "تواصل مع مزوّد خدمة لبدء محادثة.",
@@ -163,8 +161,6 @@
     "unknown_provider": "مزوّد الخدمة"
   },
   "dashboard": {
-    "title": "لوحة التحكم",
-    "requests": "الطلبات الواردة",
     "empty": "لا توجد طلبات واردة بعد.",
     "client_label": "عميل",
     "views_label": "مشاهدات الملف",
@@ -191,7 +187,6 @@
     "uploading": "جارٍ الرفع..."
   },
   "profile_setup": {
-    "title": "إعداد ملفي",
     "display_name": "الاسم المعروض",
     "bio": "نبذة (اختياري)",
     "bio_placeholder": "صف خبرتك وتخصصاتك...",

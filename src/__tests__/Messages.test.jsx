@@ -5,8 +5,8 @@ import { vi } from 'vitest'
 import i18n from '../i18n'
 import Messages from '../pages/Messages'
 
-const state = vi.hoisted(() => ({ value: { rows: [], loading: false, error: false }, role: 'client' }))
-vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u-1' }, profile: { role: state.role } }) }))
+const state = vi.hoisted(() => ({ value: { rows: [], loading: false, error: false }, role: 'client', profileNull: false }))
+vi.mock('../context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u-1' }, profile: state.profileNull ? null : { role: state.role } }) }))
 vi.mock('../hooks/useConversations', () => ({ useConversations: () => state.value }))
 
 const mockNavigate = vi.fn()
@@ -31,6 +31,7 @@ beforeEach(() => {
   i18n.changeLanguage('fr')
   mockNavigate.mockClear()
   state.role = 'client'
+  state.profileNull = false
   state.value = { rows: [], loading: false, error: false }
 })
 
@@ -92,4 +93,13 @@ test('dates follow the active language (ar has no Latin month)', async () => {
   const item = screen.getByRole('listitem')
   expect(item.textContent).not.toMatch(/Mar|Jan|Feb|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec/i)
   await i18n.changeLanguage('fr')
+})
+
+test('empty state with a profile still loading: neutral text, no search action, no presta text', () => {
+  state.profileNull = true
+  render(<Messages />, { wrapper: Wrapper })
+  expect(screen.getByText(i18n.t('messages.empty'))).toBeInTheDocument()
+  expect(screen.queryByRole('link')).toBeNull()
+  expect(screen.queryByText(i18n.t('messages.empty_presta'))).toBeNull()
+  expect(screen.queryByText(i18n.t('messages.empty_client'))).toBeNull()
 })

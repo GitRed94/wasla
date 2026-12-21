@@ -6,7 +6,6 @@
     "login": "Connexion",
     "register": "S'inscrire",
     "logout": "Déconnexion",
-    "dashboard": "Tableau de bord",
     "my_profile": "Mon profil",
     "messages": "Messages",
     "unread_messages": "Messages non lus : {{count}}"
@@ -154,7 +153,6 @@
     "empty": "Aucune conversation pour le moment.",
     "type_message": "Écrire un message...",
     "send": "Envoyer",
-    "you": "Vous",
     "loading": "Chargement...",
     "empty_title": "Aucune conversation",
     "empty_client": "Contactez un prestataire pour démarrer une conversation.",
@@ -163,8 +161,6 @@
     "unknown_provider": "Prestataire"
   },
   "dashboard": {
-    "title": "Tableau de bord",
-    "requests": "Demandes reçues",
     "empty": "Aucune demande reçue pour le moment.",
     "client_label": "Client",
     "views_label": "Vues du profil",
@@ -191,7 +187,6 @@
     "uploading": "Téléversement..."
   },
   "profile_setup": {
-    "title": "Configurer mon profil",
     "display_name": "Nom affiché",
     "bio": "Description (optionnel)",
     "bio_placeholder": "Décrivez votre expérience, vos spécialités...",

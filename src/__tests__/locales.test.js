@@ -36,6 +36,17 @@ describe('locale files', () => {
     expect(keysOf(fr, 'lang')).toContain('menu_label')
   })
 
+  it.each(['en', 'ar'])('%s has exactly the same keys as fr (all namespaces)', (name) => {
+    const keys = (loc) => flatten(loc).map(([k]) => k).sort()
+    expect(keys(locales[name])).toEqual(keys(fr))
+  })
+
+  it.each(['messages', 'dashboard', 'profile', 'profile_setup'])('%s.* is non-empty in every language', (ns) => {
+    for (const loc of Object.values(locales)) {
+      for (const [, v] of flatten(loc[ns])) expect(String(v).trim()).not.toBe('')
+    }
+  })
+
   it.each(Object.keys(locales))('%s has no emoji or pictograph in any value', (name) => {
     const offenders = flatten(locales[name])
       .filter(([, v]) => typeof v === 'string' && /\p{Extended_Pictographic}/u.test(v))

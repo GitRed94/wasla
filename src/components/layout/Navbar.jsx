@@ -68,7 +68,7 @@ export default function Navbar() {
                 onClick={handleSignOut}
                 disabled={signingOut}
                 title={t('nav.logout')}
-                className="text-muted hover:text-red-600 disabled:opacity-50 flex items-center gap-1 text-sm"
+                className="text-muted hover:text-primary disabled:opacity-50 flex items-center gap-1 text-sm"
               >
                 {signingOut
                   ? <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
@@ -105,7 +105,7 @@ export default function Navbar() {
               onClick={handleSignOut}
               disabled={signingOut}
               aria-label={t('nav.logout')}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-muted hover:text-red-600 disabled:opacity-50"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-muted hover:text-primary disabled:opacity-50"
             >
               <LogOut size={20} />
             </button>

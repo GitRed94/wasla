@@ -12,7 +12,10 @@ export default function Messages() {
   const { profile } = useAuth()
   const navigate = useNavigate()
   const { rows, loading } = useConversations()
-  const isPresta = profile?.role === 'prestataire'
+  const role = profile?.role
+  const emptyText = role === 'prestataire' ? t('messages.empty_presta')
+    : role === 'client' ? t('messages.empty_client')
+    : t('messages.empty')
 
   return (
     <main className="max-w-2xl mx-auto px-4 py-6">
@@ -26,8 +29,8 @@ export default function Messages() {
         <EmptyState
           icon={MessageCircle}
           title={t('messages.empty_title')}
-          text={isPresta ? t('messages.empty_presta') : t('messages.empty_client')}
-          action={isPresta ? undefined : { label: t('messages.empty_client_action'), to: '/search' }}
+          text={emptyText}
+          action={role !== 'client' ? undefined : { label: t('messages.empty_client_action'), to: '/search' }}
         />
       ) : (
         <ul className="space-y-2">

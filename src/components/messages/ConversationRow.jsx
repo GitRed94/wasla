@@ -14,7 +14,7 @@ export default function ConversationRow({ row, lang, onOpen }) {
     <button
       type="button"
       onClick={() => onOpen(row.id)}
-      className="w-full min-h-14 flex items-center gap-3 px-4 py-2 rounded-card bg-surface border border-line text-start hover:border-primary transition-colors"
+      className="w-full min-h-14 flex items-center gap-3 px-4 py-2 rounded-card bg-surface border border-line text-start hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors"
     >
       <div className="size-11 rounded-full bg-header flex items-center justify-center shrink-0 overflow-hidden text-primary font-display">
         {row.avatarUrl ? (
