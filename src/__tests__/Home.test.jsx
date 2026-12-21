@@ -47,6 +47,23 @@ test('renders 7 main tiles plus the Autres tile', () => {
   expect(screen.getByTestId('category-card-other')).toBeInTheDocument()
 })
 
+test('Autres tile is tinted with an aria-hidden arrow cue; trade tiles stay white', () => {
+  setup()
+  const other = screen.getByTestId('category-card-other')
+  expect(other.className).toMatch(/bg-header/)
+  expect(other.className).not.toMatch(/bg-surface/)
+  expect(other.className).toMatch(/border-primary\/20/)
+  expect(within(other).getByText('Autres').className).toMatch(/text-primary/)
+  expect(within(other).getByText('12 autres métiers').className).toMatch(/text-primary/)
+  const arrow = other.querySelector('svg[aria-hidden="true"]')
+  expect(arrow).not.toBeNull()
+  const plombier = screen.getByTestId('category-card-plombier')
+  expect(plombier.className).toMatch(/bg-surface/)
+  expect(plombier.className).not.toMatch(/bg-header/)
+  fireEvent.click(other)
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+})
+
 test('clicking a tile navigates to /search with the category', () => {
   setup()
   fireEvent.click(screen.getByTestId('category-card-plombier'))
