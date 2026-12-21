@@ -89,7 +89,7 @@ export default function AllCategoriesDialog({ open, onClose, returnFocusRef }) {
                 data-testid={`cluster-heading-${cluster.key}`}
                 className="font-display text-[15px] font-extrabold text-primary mt-5 mb-2"
               >
-                {cluster.label}
+                {t(`clusters.${cluster.key}`, { defaultValue: cluster.label })}
               </h3>
               <ul className="grid sm:grid-cols-2 gap-1">
                 {CATEGORIES.filter((c) => c.cluster === cluster.key).map((c) => (

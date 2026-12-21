@@ -39,6 +39,19 @@
     "server_unavailable": "الخدمة غير متاحة مؤقتًا. حاول مرة أخرى بعد دقيقة.",
     "password_rules_unmet": "كلمة المرور لا تستوفي جميع القواعد."
   },
+  "common": {
+    "back": "رجوع"
+  },
+  "clusters": {
+    "plomberie": "السباكة",
+    "electricite": "الكهرباء",
+    "froid": "التكييف والتبريد",
+    "gros_oeuvre": "الأشغال الكبرى",
+    "finitions": "التشطيبات",
+    "securite": "الأمن الإلكتروني",
+    "equipements": "التجهيزات",
+    "informatique": "المعلوماتية"
+  },
   "home": {
     "search_placeholder": "ابحث عن خدمة...",
     "popular_title": "مقدّمو الخدمات الأكثر شعبية",

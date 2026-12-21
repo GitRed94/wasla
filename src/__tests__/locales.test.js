@@ -20,6 +20,16 @@ describe('locale files', () => {
     expect(keysOf(fr, 'home').length).toBeGreaterThan(0)
   })
 
+  it('fr, en and ar share the same clusters.* and common.* keys', () => {
+    for (const ns of ['clusters', 'common']) {
+      expect(keysOf(en, ns)).toEqual(keysOf(fr, ns))
+      expect(keysOf(ar, ns)).toEqual(keysOf(fr, ns))
+      expect(keysOf(fr, ns).length).toBeGreaterThan(0)
+    }
+    expect(keysOf(fr, 'clusters')).toHaveLength(8)
+    expect(keysOf(fr, 'common')).toContain('back')
+  })
+
   it('fr, en and ar share the same lang.* keys', () => {
     expect(keysOf(en, 'lang')).toEqual(keysOf(fr, 'lang'))
     expect(keysOf(ar, 'lang')).toEqual(keysOf(fr, 'lang'))

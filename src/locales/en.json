@@ -39,6 +39,19 @@
     "server_unavailable": "The service is temporarily unavailable. Please try again in a minute.",
     "password_rules_unmet": "The password does not meet all the rules."
   },
+  "common": {
+    "back": "Back"
+  },
+  "clusters": {
+    "plomberie": "Plumbing",
+    "electricite": "Electrical",
+    "froid": "Air conditioning & Cooling",
+    "gros_oeuvre": "Structural work",
+    "finitions": "Finishing",
+    "securite": "Electronic security",
+    "equipements": "Equipment",
+    "informatique": "IT"
+  },
   "home": {
     "search_placeholder": "Search for a service...",
     "popular_title": "Popular providers",

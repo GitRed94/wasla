@@ -39,6 +39,19 @@
     "server_unavailable": "Le service est momentanément indisponible. Réessayez dans une minute.",
     "password_rules_unmet": "Le mot de passe ne respecte pas toutes les règles."
   },
+  "common": {
+    "back": "Retour"
+  },
+  "clusters": {
+    "plomberie": "Plomberie",
+    "electricite": "Électricité",
+    "froid": "Climatisation & Froid",
+    "gros_oeuvre": "Gros œuvre",
+    "finitions": "Finitions",
+    "securite": "Sécurité électronique",
+    "equipements": "Équipements",
+    "informatique": "Informatique"
+  },
   "home": {
     "search_placeholder": "Rechercher un service...",
     "popular_title": "Prestataires populaires",

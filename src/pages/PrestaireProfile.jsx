@@ -45,7 +45,7 @@ export default function PrestaireProfile() {
   return (
     <main className="max-w-2xl mx-auto px-4 py-8">
       <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-muted hover:text-gray-800 mb-4">
-        <ArrowLeft size={16} /> Retour
+        <ArrowLeft size={16} /> {t('common.back')}
       </button>
 
       <div className="flex items-center gap-4 mb-6">
