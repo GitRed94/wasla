@@ -9,6 +9,7 @@ export default function AllCategoriesDialog({ open, onClose, returnFocusRef }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const closeRef = useRef(null)
+  const panelRef = useRef(null)
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
 
@@ -19,7 +20,22 @@ export default function AllCategoriesDialog({ open, onClose, returnFocusRef }) {
     document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
     function onKey(e) {
-      if (e.key === 'Escape') onCloseRef.current()
+      if (e.key === 'Escape') {
+        onCloseRef.current()
+        return
+      }
+      if (e.key !== 'Tab') return
+      const items = panelRef.current?.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+      if (!items || items.length === 0) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (e.shiftKey && (document.activeElement === first || !panelRef.current.contains(document.activeElement))) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && (document.activeElement === last || !panelRef.current.contains(document.activeElement))) {
+        e.preventDefault()
+        first.focus()
+      }
     }
     document.addEventListener('keydown', onKey)
     return () => {
@@ -44,17 +60,17 @@ export default function AllCategoriesDialog({ open, onClose, returnFocusRef }) {
         className="absolute inset-0 bg-text/50"
       />
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="all-categories-title"
-        className="relative flex flex-col w-full max-w-2xl max-h-[88vh] bg-surface text-text rounded-t-[28px] sm:rounded-[28px] shadow-2xl overflow-hidden"
+        className="relative flex flex-col w-full max-w-2xl max-h-[88dvh] bg-surface text-text rounded-t-[28px] sm:rounded-[28px] shadow-2xl overflow-hidden"
       >
         <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-3 border-b border-line">
           <div>
             <h2 id="all-categories-title" className="font-display text-xl font-extrabold">
-              {t('home.all_categories_title')}
+              {t('home.all_categories_title')} ({CATEGORIES.length})
             </h2>
-            <p className="text-sm text-muted">{CATEGORIES.length}</p>
           </div>
           <button
             ref={closeRef}

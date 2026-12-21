@@ -23,6 +23,7 @@ export default function SearchHero() {
       </h1>
       <form
         role="form"
+        aria-label={t('home.heading')}
         onSubmit={handleSubmit}
         className="mt-5 max-w-xl"
       >

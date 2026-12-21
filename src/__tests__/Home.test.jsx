@@ -64,7 +64,7 @@ test('Autres opens the dialog with 19 rows under 8 cluster headings', () => {
   fireEvent.click(screen.getByTestId('category-card-other'))
   const dialog = screen.getByRole('dialog')
   expect(dialog).toHaveAttribute('aria-modal', 'true')
-  expect(within(dialog).getByText('Toutes les catégories')).toBeInTheDocument()
+  expect(within(dialog).getByText('Toutes les catégories (19)')).toBeInTheDocument()
   expect(within(dialog).getAllByTestId(/^category-option-/)).toHaveLength(19)
   expect(within(dialog).getAllByTestId(/^cluster-heading-/)).toHaveLength(8)
 })
@@ -118,7 +118,43 @@ test('choosing a wilaya adds it to the path', () => {
   expect(mockNavigate).toHaveBeenCalledWith('/search?wilaya=Alger')
 })
 
-test('ambiance image is present', () => {
+test('ambiance image is present with its caption', () => {
   setup()
-  expect(screen.getAllByTestId('ambiance-image').length).toBeGreaterThan(0)
+  const blocks = screen.getAllByTestId('ambiance-image')
+  expect(blocks.length).toBeGreaterThan(0)
+  blocks.forEach((b) => expect(within(b).getByText('Réparation et entretien')).toBeInTheDocument())
+})
+
+test('whitespace-only query goes to plain /search', () => {
+  setup()
+  fireEvent.change(screen.getByPlaceholderText('Rechercher un service...'), { target: { value: '   ' } })
+  fireEvent.submit(screen.getByRole('form'))
+  expect(mockNavigate).toHaveBeenCalledWith('/search')
+})
+
+test('search form has an accessible name', () => {
+  setup()
+  expect(screen.getByRole('form', { name: /De quoi avez-vous besoin/i })).toBeInTheDocument()
+})
+
+function focusables(dialog) {
+  return [...dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+}
+
+test('Tab from the last focusable element wraps to the first', () => {
+  setup()
+  fireEvent.click(screen.getByTestId('category-card-other'))
+  const list = focusables(screen.getByRole('dialog'))
+  list[list.length - 1].focus()
+  fireEvent.keyDown(document, { key: 'Tab' })
+  expect(list[0]).toHaveFocus()
+})
+
+test('Shift+Tab from the first focusable element wraps to the last', () => {
+  setup()
+  fireEvent.click(screen.getByTestId('category-card-other'))
+  const list = focusables(screen.getByRole('dialog'))
+  list[0].focus()
+  fireEvent.keyDown(document, { key: 'Tab', shiftKey: true })
+  expect(list[list.length - 1]).toHaveFocus()
 })
