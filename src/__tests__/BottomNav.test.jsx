@@ -15,9 +15,10 @@ vi.mock('../context/AuthContext', () => ({
   useAuth: () => mockAuth,
 }))
 
+let route = '/'
 function Wrapper({ children }) {
   return (
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[route]}>
       <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
     </MemoryRouter>
   )
@@ -25,6 +26,7 @@ function Wrapper({ children }) {
 
 beforeEach(() => {
   mockUnread = { count: 0 }
+  route = '/'
   i18n.changeLanguage('fr')
 })
 
@@ -36,11 +38,45 @@ test('guest sees Accueil, Recherche, and Connexion', () => {
   expect(screen.getByRole('link', { name: /connexion/i })).toHaveAttribute('href', '/login')
 })
 
-test('prestataire sees dashboard and presta profile links', () => {
+test('prestataire sees Accueil, Rechercher, Messages, Mon profil in order and no dashboard', () => {
   mockAuth = { user: { id: 'u1' }, profile: { role: 'prestataire' } }
   render(<BottomNav />, { wrapper: Wrapper })
-  expect(screen.getByRole('link', { name: /tableau de bord/i })).toHaveAttribute('href', '/dashboard')
-  expect(screen.getByRole('link', { name: /mon profil/i })).toHaveAttribute('href', '/mon-profil-presta')
+  const links = screen.getAllByRole('link')
+  expect(links.map(l => l.getAttribute('href'))).toEqual(['/', '/search', '/messages', '/mon-profil-presta'])
+  expect(screen.queryByRole('link', { name: /tableau de bord/i })).toBeNull()
+})
+
+test('client sees the same four items with the client profile', () => {
+  mockAuth = { user: { id: 'u2' }, profile: { role: 'client' } }
+  render(<BottomNav />, { wrapper: Wrapper })
+  expect(screen.getAllByRole('link').map(l => l.getAttribute('href'))).toEqual(['/', '/search', '/messages', '/mon-profil-client'])
+})
+
+test('user with a null profile (loading) sees only Accueil, Rechercher and two skeletons', () => {
+  mockAuth = { user: { id: 'u1' }, profile: null }
+  const { container } = render(<BottomNav />, { wrapper: Wrapper })
+  expect(screen.getAllByRole('link').map(l => l.getAttribute('href'))).toEqual(['/', '/search'])
+  expect(screen.queryByText(/connexion/i)).toBeNull()
+  expect(screen.queryByText(/messages/i)).toBeNull()
+  expect(screen.queryByText(/mon profil/i)).toBeNull()
+  expect(container.querySelectorAll('.animate-pulse')).toHaveLength(2)
+})
+
+test('/messages/abc marks only Messages active', () => {
+  route = '/messages/abc'
+  mockAuth = { user: { id: 'u1' }, profile: { role: 'prestataire' } }
+  render(<BottomNav />, { wrapper: Wrapper })
+  const active = screen.getAllByRole('link').filter(l => l.className.includes('text-primary'))
+  expect(active).toHaveLength(1)
+  expect(active[0]).toHaveAttribute('href', '/messages')
+})
+
+test('Mon profil is active on its own route', () => {
+  route = '/mon-profil-presta'
+  mockAuth = { user: { id: 'u1' }, profile: { role: 'prestataire' } }
+  render(<BottomNav />, { wrapper: Wrapper })
+  expect(screen.getByRole('link', { name: /mon profil/i })).toHaveClass('text-primary')
+  expect(screen.getByRole('link', { name: /accueil/i })).toHaveClass('text-muted')
 })
 
 test('client sees messages and client profile links', () => {
@@ -50,12 +86,12 @@ test('client sees messages and client profile links', () => {
   expect(screen.getByRole('link', { name: /mon profil/i })).toHaveAttribute('href', '/mon-profil-client')
 })
 
-test('prestataire sees the unread badge inside the dashboard link only', () => {
+test('prestataire sees the unread badge inside the messages link only', () => {
   mockUnread = { count: 2 }
   mockAuth = { user: { id: 'u1' }, profile: { role: 'prestataire' } }
   render(<BottomNav />, { wrapper: Wrapper })
   expect(screen.getAllByText(/messages non lus/i)).toHaveLength(1)
-  expect(within(screen.getByRole('link', { name: /tableau de bord/i })).getByText(/messages non lus : 2/i)).toHaveClass('sr-only')
+  expect(within(screen.getByRole('link', { name: /messages/i })).getByText(/messages non lus : 2/i)).toHaveClass('sr-only')
 })
 
 test('client sees the unread badge inside the messages link only', () => {
@@ -89,4 +125,11 @@ test('active item has a solid primary pill behind the icon and a primary label',
   const search = screen.getByRole('link', { name: /rechercher/i })
   expect(search).toHaveClass('text-muted')
   expect(search.querySelector('span.bg-primary')).toBeNull()
+})
+
+test('while the session is still being restored, no Connexion item flashes', () => {
+  mockAuth = { user: null, profile: null, loading: true }
+  const { container } = render(<BottomNav />, { wrapper: Wrapper })
+  expect(screen.queryByText(/connexion/i)).toBeNull()
+  expect(container.querySelectorAll('.animate-pulse')).toHaveLength(2)
 })
