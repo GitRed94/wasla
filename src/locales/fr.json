@@ -191,5 +191,8 @@
     "rule_digit": "Un chiffre",
     "rule_special_char": "Un caractère spécial",
     "no_email": "Le changement de mot de passe n'est pas disponible pour les comptes créés par téléphone."
+  },
+  "lang": {
+    "menu_label": "Langue"
   }
 }

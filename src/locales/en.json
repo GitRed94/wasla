@@ -191,5 +191,8 @@
     "rule_digit": "One number",
     "rule_special_char": "One special character",
     "no_email": "Password change isn't available for accounts created by phone."
+  },
+  "lang": {
+    "menu_label": "Language"
   }
 }
