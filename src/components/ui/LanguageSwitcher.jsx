@@ -18,8 +18,6 @@ export default function LanguageSwitcher({ className = '' }) {
 
   function changeLanguage(code) {
     i18n.changeLanguage(code)
-    document.documentElement.setAttribute('dir', code === 'ar' ? 'rtl' : 'ltr')
-    document.documentElement.setAttribute('lang', code)
   }
 
   function select(code) {
@@ -61,7 +59,7 @@ export default function LanguageSwitcher({ className = '' }) {
         className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-line bg-white px-3 text-sm font-semibold text-primary transition-colors hover:bg-header focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <Globe size={18} aria-hidden="true" />
-        <span>{current.short}</span>
+        <span className="max-[359px]:hidden">{current.short}</span>
       </button>
       {open && (
         <div
