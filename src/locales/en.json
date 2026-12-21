@@ -145,6 +145,7 @@
     "login_required": "Log in to contact this professional"
   },
   "messages": {
+    "today": "Today",
     "title": "My messages",
     "empty": "No conversations yet.",
     "type_message": "Type a message...",

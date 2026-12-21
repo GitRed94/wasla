@@ -145,6 +145,7 @@
     "login_required": "Connectez-vous pour contacter ce prestataire"
   },
   "messages": {
+    "today": "Aujourd'hui",
     "title": "Mes messages",
     "empty": "Aucune conversation pour le moment.",
     "type_message": "Écrire un message...",
