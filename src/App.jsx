@@ -6,7 +6,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import MonProfil from './pages/MonProfil'
 import MonProfilClient from './pages/MonProfilClient'
-import Dashboard from './pages/Dashboard'
+import DashboardRedirect from './components/auth/DashboardRedirect'
 import Messages from './pages/Messages'
 import Conversation from './pages/Conversation'
 import Search from './pages/Search'
@@ -35,11 +35,11 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/search" element={<Search />} />
           <Route path="/prestataire/:id" element={<PrestaireProfile />} />
+          <Route path="/dashboard" element={<DashboardRedirect />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/mon-profil" element={<Navigate to="/mon-profil-presta" replace />} />
             <Route path="/mon-profil-presta" element={<MonProfil />} />
             <Route path="/mon-profil-client" element={<MonProfilClient />} />
-            <Route path="/dashboard" element={<PrestaRedirect><Dashboard /></PrestaRedirect>} />
             <Route path="/messages" element={<Messages />} />
             <Route path="/messages/:id" element={<Conversation />} />
           </Route>

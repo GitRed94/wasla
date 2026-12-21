@@ -1,35 +1,30 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Home, Search, ClipboardList, MessageCircle, User, LogIn } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useUnread } from '../../context/UnreadContext'
 import UnreadBadge from './UnreadBadge'
+import Skeleton from './Skeleton'
+import { getNavItems, isItemActive } from './navItems'
 
 export default function BottomNav() {
   const { t } = useTranslation()
-  const { user, profile } = useAuth()
+  const { user, profile, loading } = useAuth()
   const { count } = useUnread()
   const location = useLocation()
-  const isPresta = profile?.role === 'prestataire'
-
-  const items = [
-    { key: 'home', to: '/', icon: Home, label: t('nav.home') },
-    { key: 'search', to: '/search', icon: Search, label: t('nav.search') },
-    user
-      ? isPresta
-        ? { key: 'dashboard', to: '/dashboard', icon: ClipboardList, label: t('nav.dashboard') }
-        : { key: 'messages', to: '/messages', icon: MessageCircle, label: t('nav.messages') }
-      : { key: 'login', to: '/login', icon: LogIn, label: t('nav.login') },
-    user
-      ? { key: 'profile', to: isPresta ? '/mon-profil-presta' : '/mon-profil-client', icon: User, label: t('nav.my_profile') }
-      : null,
-  ].filter(Boolean)
+  const { items } = getNavItems({ user, profile, loading, t })
 
   return (
     <nav className="sm:hidden fixed bottom-0 left-0 right-0 bg-surface border-t border-line flex justify-around z-40">
       {items.map(item => {
+        if (!item.to) {
+          return (
+            <div key={item.key} aria-hidden="true" className="flex items-center justify-center py-2 px-3 min-h-[44px]">
+              <Skeleton className="h-8 w-14 !rounded-full" />
+            </div>
+          )
+        }
         const Icon = item.icon
-        const active = location.pathname === item.to
+        const active = isItemActive(item, location.pathname)
         return (
           <Link
             key={item.key}
@@ -38,7 +33,7 @@ export default function BottomNav() {
           >
             <span className={`relative flex h-8 w-14 items-center justify-center rounded-full ${active ? 'bg-primary text-white' : ''}`}>
               <Icon size={20} />
-              {(item.key === 'dashboard' || item.key === 'messages') && (
+              {item.key === 'messages' && (
                 <UnreadBadge count={count} className="absolute -top-1.5 -end-2" />
               )}
             </span>

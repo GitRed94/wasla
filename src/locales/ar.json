@@ -6,7 +6,6 @@
     "login": "تسجيل الدخول",
     "register": "إنشاء حساب",
     "logout": "خروج",
-    "dashboard": "لوحة التحكم",
     "my_profile": "ملفي",
     "messages": "الرسائل",
     "unread_messages": "الرسائل غير المقروءة: {{count}}"
@@ -136,7 +135,11 @@
     "badge_trusted": "موثوق",
     "years_exp": "{{count}} سنة خبرة",
     "loading": "جارٍ التحميل...",
-    "not_found": "الملف غير موجود."
+    "not_found": "الملف غير موجود.",
+    "portfolio_title": "الأعمال",
+    "reviews_title": "التقييمات",
+    "reviews_summary": "{{avg}} من 5 · {{count}} تقييم",
+    "review_author": "عميل"
   },
   "contact": {
     "placeholder": "صف حاجتك في بضع كلمات...",
@@ -145,20 +148,33 @@
     "login_required": "سجّل دخولك للتواصل مع هذا المزود"
   },
   "messages": {
+    "today": "اليوم",
     "title": "رسائلي",
     "empty": "لا توجد محادثات بعد.",
     "type_message": "اكتب رسالة...",
     "send": "إرسال",
-    "you": "أنت",
-    "loading": "جارٍ التحميل..."
+    "loading": "جارٍ التحميل...",
+    "empty_title": "لا توجد محادثات بعد",
+    "empty_client": "تواصل مع مزوّد خدمة لبدء محادثة.",
+    "empty_client_action": "ابحث عن مزوّد خدمة",
+    "empty_presta": "ستظهر هنا محادثاتك مع العملاء.",
+    "unknown_provider": "مزوّد الخدمة"
   },
   "dashboard": {
-    "title": "لوحة التحكم",
-    "requests": "الطلبات الواردة",
     "empty": "لا توجد طلبات واردة بعد.",
     "client_label": "عميل",
     "views_label": "مشاهدات الملف",
-    "views": "{{count}} مشاهدة"
+    "unread_label": "رسائل غير مقروءة",
+    "completeness_label": "اكتمال الملف",
+    "complete_title": "أكمل ملفك الشخصي",
+    "complete_action": "إكمال ملفي",
+    "latest_title": "آخر الطلبات",
+    "see_all": "عرض الكل",
+    "missing_bio": "أضف نبذة تعريفية",
+    "missing_categories": "اختر مهنك",
+    "missing_wilaya": "حدد ولايتك",
+    "missing_avatar": "أضف صورة شخصية",
+    "missing_photos": "أضف صور أعمالك"
   },
   "portfolio": {
     "title": "صور الأعمال",
@@ -170,7 +186,6 @@
     "uploading": "جارٍ الرفع..."
   },
   "profile_setup": {
-    "title": "إعداد ملفي",
     "display_name": "الاسم المعروض",
     "bio": "نبذة (اختياري)",
     "bio_placeholder": "صف خبرتك وتخصصاتك...",
@@ -192,7 +207,8 @@
     "primary_label": "(رئيسي)",
     "tab_profile": "إعداد ملفي",
     "tab_account": "حسابي",
-    "tab_portfolio": "صور الإنجازات"
+    "tab_portfolio": "صور الإنجازات",
+    "tab_dashboard": "لوحة التحكم"
   },
   "account": {
     "title": "حسابي",

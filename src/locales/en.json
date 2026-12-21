@@ -6,7 +6,6 @@
     "login": "Login",
     "register": "Sign up",
     "logout": "Logout",
-    "dashboard": "Dashboard",
     "my_profile": "My Profile",
     "messages": "Messages",
     "unread_messages": "Unread messages: {{count}}"
@@ -136,7 +135,11 @@
     "badge_trusted": "Trusted",
     "years_exp": "{{count}} year(s) experience",
     "loading": "Loading...",
-    "not_found": "Profile not found."
+    "not_found": "Profile not found.",
+    "portfolio_title": "Portfolio",
+    "reviews_title": "Reviews",
+    "reviews_summary": "{{avg}} out of 5 · {{count}} reviews",
+    "review_author": "Client"
   },
   "contact": {
     "placeholder": "Describe your need in a few words...",
@@ -145,20 +148,33 @@
     "login_required": "Log in to contact this professional"
   },
   "messages": {
+    "today": "Today",
     "title": "My messages",
     "empty": "No conversations yet.",
     "type_message": "Type a message...",
     "send": "Send",
-    "you": "You",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "empty_title": "No conversations yet",
+    "empty_client": "Contact a provider to start a conversation.",
+    "empty_client_action": "Find a provider",
+    "empty_presta": "Your conversations with clients will show up here.",
+    "unknown_provider": "Provider"
   },
   "dashboard": {
-    "title": "Dashboard",
-    "requests": "Received requests",
     "empty": "No requests received yet.",
     "client_label": "Client",
     "views_label": "Profile views",
-    "views": "{{count}} view(s)"
+    "unread_label": "Unread messages",
+    "completeness_label": "Profile completed",
+    "complete_title": "Complete your profile",
+    "complete_action": "Complete my profile",
+    "latest_title": "Latest requests",
+    "see_all": "See all",
+    "missing_bio": "Add an introduction",
+    "missing_categories": "Choose your trades",
+    "missing_wilaya": "Set your wilaya",
+    "missing_avatar": "Add a profile photo",
+    "missing_photos": "Add portfolio photos"
   },
   "portfolio": {
     "title": "Work photos",
@@ -170,7 +186,6 @@
     "uploading": "Uploading..."
   },
   "profile_setup": {
-    "title": "Set up my profile",
     "display_name": "Display name",
     "bio": "About me (optional)",
     "bio_placeholder": "Describe your experience and specialties...",
@@ -192,7 +207,8 @@
     "primary_label": "(primary)",
     "tab_profile": "Set up my profile",
     "tab_account": "My Account",
-    "tab_portfolio": "Portfolio photos"
+    "tab_portfolio": "Portfolio photos",
+    "tab_dashboard": "Dashboard"
   },
   "account": {
     "title": "My Account",

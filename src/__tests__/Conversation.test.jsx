@@ -5,12 +5,13 @@ import { vi } from 'vitest'
 import i18n from '../i18n'
 import Conversation from '../pages/Conversation'
 
-const { mockNavigate, mockInsert, mockUpdate, mockEq, mockNeq, mockIs, mockRefresh, realtime } = vi.hoisted(() => {
+const { mockNavigate, mockInsert, mockRpc, mockUpdate, mockEq, mockNeq, mockIs, mockRefresh, realtime } = vi.hoisted(() => {
   const mockIs = vi.fn().mockResolvedValue({ error: null })
   const mockNeq = vi.fn(() => ({ is: mockIs }))
   const mockEq = vi.fn(() => ({ neq: mockNeq }))
   return {
     mockNavigate: vi.fn(),
+    mockRpc: vi.fn().mockResolvedValue({ data: null, error: { message: 'missing' } }),
     mockInsert: vi.fn().mockResolvedValue({ error: null }),
     mockUpdate: vi.fn(() => ({ eq: mockEq })),
     mockEq, mockNeq, mockIs,
@@ -27,7 +28,7 @@ vi.mock('../supabaseClient', () => ({
           select: vi.fn().mockReturnValue({
             eq: vi.fn().mockReturnValue({
               single: vi.fn().mockResolvedValue({
-                data: { id: 'conv-1', client_id: 'u-1', prestataire_id: 'p-1', prestataire_profiles: { display_name: 'Karim Benali' } },
+                data: { id: 'conv-1', client_id: 'u-1', prestataire_id: 'p-1', prestataire_profiles: convState.profiles },
                 error: null,
               }),
             }),
@@ -53,6 +54,7 @@ vi.mock('../supabaseClient', () => ({
       }
       return {}
     }),
+    rpc: (...a) => mockRpc(...a),
     channel: vi.fn(() => {
       const ch = {
         on: vi.fn((_e, _f, cb) => { realtime.handler = cb; return ch }),
@@ -65,7 +67,7 @@ vi.mock('../supabaseClient', () => ({
 }))
 
 vi.mock('../context/AuthContext', () => ({
-  useAuth: () => ({ user: { id: 'u-1' } }),
+  useAuth: () => ({ user: { id: authState.id } }),
 }))
 
 vi.mock('../context/UnreadContext', () => ({
@@ -76,6 +78,9 @@ vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, useNavigate: () => mockNavigate }
 })
+
+const authState = { id: 'u-1' }
+const convState = { profiles: { display_name: 'Karim Benali' } }
 
 function Wrapper({ children }) {
   return (
@@ -95,6 +100,8 @@ beforeEach(() => {
   mockInsert.mockClear()
   mockUpdate.mockClear(); mockEq.mockClear(); mockNeq.mockClear(); mockIs.mockClear(); mockRefresh.mockClear()
   realtime.handler = null
+  authState.id = 'u-1'
+  convState.profiles = { display_name: 'Karim Benali' }
 })
 
 test('renders messages from both parties', async () => {
@@ -166,4 +173,52 @@ test('realtime INSERT from me does not mark read', async () => {
   await new Promise(r => setTimeout(r, 20))
   expect(mockUpdate).not.toHaveBeenCalled()
   expect(mockRefresh).not.toHaveBeenCalled()
+})
+
+test('client viewpoint: header links to the prestataire profile', async () => {
+  render(<Conversation />, { wrapper: Wrapper })
+  const link = await screen.findByRole('link', { name: /Karim Benali/ })
+  expect(link).toHaveAttribute('href', '/prestataire/p-1')
+})
+
+test('prestataire viewpoint: generic label, no name, no link', async () => {
+  authState.id = 'p-1'
+  render(<Conversation />, { wrapper: Wrapper })
+  await screen.findByText('Bonjour Karim')
+  expect(screen.getAllByText('Client').length).toBeGreaterThan(0)
+  expect(screen.queryByRole('link', { name: /Karim/ })).toBeNull()
+  expect(screen.queryByText('undefined')).toBeNull()
+})
+
+test('send button has an accessible name and is disabled when blank', async () => {
+  render(<Conversation />, { wrapper: Wrapper })
+  await screen.findByText('Bonjour Karim')
+  const btn = screen.getByRole('button', { name: 'Envoyer' })
+  expect(btn).toBeDisabled()
+  fireEvent.change(screen.getByPlaceholderText(/Écrire un message/i), { target: { value: 'x' } })
+  expect(btn).not.toBeDisabled()
+})
+
+test('shows a time under each message and no emoji avatar', async () => {
+  render(<Conversation />, { wrapper: Wrapper })
+  await screen.findByText('Bonjour Karim')
+  expect(screen.getAllByTestId('day-separator').length).toBeGreaterThan(0)
+  expect(document.body.textContent).not.toContain('👤')
+})
+
+test('realtime INSERT appends the message', async () => {
+  render(<Conversation />, { wrapper: Wrapper })
+  await screen.findByText('Bonjour Karim')
+  await waitFor(() => expect(realtime.handler).toBeTruthy())
+  realtime.handler({ new: { id: 'm-9', content: 'Nouveau', sender_id: 'p-1', created_at: '2026-06-24T10:05:00Z' } })
+  expect(await screen.findByText('Nouveau')).toBeInTheDocument()
+})
+
+test('a client sees the generic provider label and its initial when the provider name is missing', async () => {
+  convState.profiles = null
+  render(<Conversation />, { wrapper: Wrapper })
+  await waitFor(() => screen.getByText('Bonjour Karim'))
+  expect(screen.getByText('Prestataire')).toBeInTheDocument()
+  expect(screen.queryByText('—')).toBeNull()
+  expect(screen.getByText('P')).toBeInTheDocument()
 })

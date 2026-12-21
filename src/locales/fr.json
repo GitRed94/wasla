@@ -6,7 +6,6 @@
     "login": "Connexion",
     "register": "S'inscrire",
     "logout": "Déconnexion",
-    "dashboard": "Tableau de bord",
     "my_profile": "Mon profil",
     "messages": "Messages",
     "unread_messages": "Messages non lus : {{count}}"
@@ -136,7 +135,11 @@
     "badge_trusted": "Fiable",
     "years_exp": "{{count}} an(s) d'expérience",
     "loading": "Chargement...",
-    "not_found": "Profil introuvable."
+    "not_found": "Profil introuvable.",
+    "portfolio_title": "Réalisations",
+    "reviews_title": "Avis",
+    "reviews_summary": "{{avg}} sur 5 · {{count}} avis",
+    "review_author": "Client"
   },
   "contact": {
     "placeholder": "Décrivez votre besoin en quelques mots...",
@@ -145,20 +148,33 @@
     "login_required": "Connectez-vous pour contacter ce prestataire"
   },
   "messages": {
+    "today": "Aujourd'hui",
     "title": "Mes messages",
     "empty": "Aucune conversation pour le moment.",
     "type_message": "Écrire un message...",
     "send": "Envoyer",
-    "you": "Vous",
-    "loading": "Chargement..."
+    "loading": "Chargement...",
+    "empty_title": "Aucune conversation",
+    "empty_client": "Contactez un prestataire pour démarrer une conversation.",
+    "empty_client_action": "Trouver un prestataire",
+    "empty_presta": "Vos conversations avec les clients apparaîtront ici.",
+    "unknown_provider": "Prestataire"
   },
   "dashboard": {
-    "title": "Tableau de bord",
-    "requests": "Demandes reçues",
     "empty": "Aucune demande reçue pour le moment.",
     "client_label": "Client",
     "views_label": "Vues du profil",
-    "views": "{{count}} vue(s)"
+    "unread_label": "Messages non lus",
+    "completeness_label": "Profil complété",
+    "complete_title": "Complétez votre profil",
+    "complete_action": "Compléter mon profil",
+    "latest_title": "Dernières demandes",
+    "see_all": "Voir tout",
+    "missing_bio": "Ajouter une présentation",
+    "missing_categories": "Choisir vos métiers",
+    "missing_wilaya": "Indiquer votre wilaya",
+    "missing_avatar": "Ajouter une photo de profil",
+    "missing_photos": "Ajouter des photos de réalisations"
   },
   "portfolio": {
     "title": "Photos de réalisations",
@@ -170,7 +186,6 @@
     "uploading": "Téléversement..."
   },
   "profile_setup": {
-    "title": "Configurer mon profil",
     "display_name": "Nom affiché",
     "bio": "Description (optionnel)",
     "bio_placeholder": "Décrivez votre expérience, vos spécialités...",
@@ -192,7 +207,8 @@
     "primary_label": "(principal)",
     "tab_profile": "Configurer mon profil",
     "tab_account": "Mon Compte",
-    "tab_portfolio": "Photos de réalisations"
+    "tab_portfolio": "Photos de réalisations",
+    "tab_dashboard": "Tableau de bord"
   },
   "account": {
     "title": "Mon Compte",

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useSearchParams } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../supabaseClient'
@@ -12,6 +12,9 @@ import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import PasswordChangeForm from '../components/ui/PasswordChangeForm'
 import SignOutButton from '../components/ui/SignOutButton'
+import PrestaDashboardTab from '../components/profile/PrestaDashboardTab'
+
+const TAB_KEYS = ['dashboard', 'profile', 'account', 'portfolio']
 
 const MAX_PHOTOS = 6
 
@@ -21,8 +24,8 @@ function hasIncompatiblePair(selected) {
 
 export default function MonProfil() {
   const { t } = useTranslation()
-  const { user } = useAuth()
-  const navigate = useNavigate()
+  const { user, profile: authProfile, prestaProfileComplete } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
   const fileInputRef = useRef(null)
   const isNewProfileRef = useRef(false)
 
@@ -30,7 +33,24 @@ export default function MonProfil() {
   const [categoriesLocked, setCategoriesLocked] = useState(false)
   const [fieldsLocked, setFieldsLocked] = useState(false)
   const [yearsLocked, setYearsLocked] = useState(false)
-  const [activeTab, setActiveTab] = useState('profile')
+  // The tab the user picked by hand; null means "decide from the URL and the profile state".
+  const [pickedTab, setPickedTab] = useState(null)
+  const requestedTab = searchParams.get('tab')
+  const incomplete = prestaProfileComplete === false
+  const activeTab = pickedTab
+    ?? (incomplete ? 'profile' : (TAB_KEYS.includes(requestedTab) ? requestedTab : 'dashboard'))
+
+  // An incomplete profile always lands on Configurer: also correct a stale ?tab= in the URL.
+  useEffect(() => {
+    if (incomplete && pickedTab === null && requestedTab !== null && requestedTab !== 'profile') {
+      setSearchParams({ tab: 'profile' }, { replace: true })
+    }
+  }, [incomplete, pickedTab, requestedTab, setSearchParams])
+
+  function changeTab(key) {
+    setPickedTab(key)
+    setSearchParams({ tab: key }, { replace: true })
+  }
 
   // Profile fields
   const [displayName, setDisplayName] = useState('')
@@ -64,9 +84,10 @@ export default function MonProfil() {
   const showWarning = allSelected.length > 1 && hasIncompatiblePair(allSelected)
 
   useEffect(() => {
+    if (authProfile && authProfile.role !== 'prestataire') return
     async function fetchData() {
       const [profileResult, photosResult] = await Promise.all([
-        supabase.from('prestataire_profiles').select('*').eq('id', user.id).single(),
+        supabase.from('prestataire_profiles').select('*').eq('id', user.id).maybeSingle(),
         supabase.from('portfolio_photos').select('*').eq('prestataire_id', user.id).order('created_at'),
       ])
 
@@ -92,7 +113,7 @@ export default function MonProfil() {
       setFetching(false)
     }
     fetchData()
-  }, [user.id])
+  }, [user.id, authProfile?.role])
 
   function toggleSecondary(key) {
     setSecondaryCategories(prev => {
@@ -148,7 +169,7 @@ export default function MonProfil() {
       window.scrollTo({ top: 0, behavior: 'smooth' })
       if (isNewProfileRef.current) {
         isNewProfileRef.current = false
-        setTimeout(() => { setSuccess(false); navigate('/dashboard') }, 1500)
+        setTimeout(() => { setSuccess(false); changeTab('dashboard') }, 1500)
       } else {
         setTimeout(() => setSuccess(false), 2000)
       }
@@ -208,11 +229,13 @@ export default function MonProfil() {
     }
   }
 
-  if (fetching) return <div className="p-8 text-center text-muted">{t('profile_setup.loading')}</div>
+  if (authProfile && authProfile.role !== 'prestataire') return <Navigate to="/mon-profil-client" replace />
+  if (fetching || prestaProfileComplete === null) return <div className="p-8 text-center text-muted">{t('profile_setup.loading')}</div>
 
   const hasNoCategories = !primaryCategory && !categoriesLocked
 
   const TABS = [
+    { key: 'dashboard', label: t('profile_setup.tab_dashboard') },
     { key: 'profile', label: t('profile_setup.tab_profile') },
     { key: 'account', label: t('profile_setup.tab_account') },
     { key: 'portfolio', label: t('profile_setup.tab_portfolio') },
@@ -220,9 +243,13 @@ export default function MonProfil() {
 
   return (
     <main className="max-w-lg mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-text mb-6">{t('profile_setup.title')}</h1>
+      <h1 className="text-2xl font-bold text-text mb-6">{t('nav.my_profile')}</h1>
 
-      <Tabs items={TABS} active={activeTab} onChange={setActiveTab} />
+      <Tabs items={TABS} active={activeTab} onChange={changeTab} />
+
+      {activeTab === 'dashboard' && authProfile?.role === 'prestataire' && (
+        <PrestaDashboardTab onGoToProfile={() => changeTab('profile')} />
+      )}
 
       {activeTab === 'profile' && (
         <>

@@ -1,13 +1,16 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, SearchX } from 'lucide-react'
 import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
-import { BADGE_TONES } from '../components/ui/PrestaCard'
-import Badge from '../components/ui/Badge'
-import Button from '../components/ui/Button'
 import ContactSheet from '../components/ui/ContactSheet'
+import EmptyState from '../components/ui/EmptyState'
+import Skeleton from '../components/ui/Skeleton'
+import ProfileHero from '../components/profile/ProfileHero'
+import PortfolioGrid from '../components/profile/PortfolioGrid'
+import ReviewsSection from '../components/profile/ReviewsSection'
+import ContactBar from '../components/profile/ContactBar'
 
 export default function PrestaireProfile() {
   const { t } = useTranslation()
@@ -36,86 +39,55 @@ export default function PrestaireProfile() {
     fetchProfile()
   }, [id])
 
-  if (loading) return <div className="p-8 text-center text-muted">{t('profile.loading')}</div>
-  if (!profile) return <div className="p-8 text-center text-muted">{t('profile.not_found')}</div>
+  if (loading) {
+    return (
+      <main className="max-w-5xl mx-auto pb-8" aria-busy="true" aria-label={t('profile.loading')}>
+        <Skeleton className="aspect-[16/7] w-full rounded-b-3xl" />
+        <div className="px-4">
+          <Skeleton className="-mt-12 size-24 rounded-full border-4 border-surface" />
+          <Skeleton className="h-8 w-2/3 mt-3" />
+          <Skeleton className="h-4 w-1/3 mt-3" />
+        </div>
+      </main>
+    )
+  }
 
-  const isClient = user && authProfile?.role === 'client'
-  const isGuest = !user
+  if (!profile) {
+    return (
+      <main className="max-w-5xl mx-auto px-4 py-8">
+        <EmptyState icon={SearchX} title={t('profile.not_found')} action={{ label: t('nav.search'), to: '/search' }} />
+      </main>
+    )
+  }
+
+  const role = !user ? 'guest' : authProfile?.role
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-8">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-muted hover:text-gray-800 mb-4">
-        <ArrowLeft size={16} /> {t('common.back')}
-      </button>
-
-      <div className="flex items-center gap-4 mb-6">
-        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-surface-muted flex items-center justify-center text-3xl sm:text-4xl shrink-0">
-          {profile.avatar_url
-            ? <img src={profile.avatar_url} alt={profile.display_name} className="w-full h-full object-cover rounded-full" />
-            : '👤'}
-        </div>
-        <div className="min-w-0">
-          <h1 className="text-xl sm:text-2xl font-bold text-text truncate">{profile.display_name}</h1>
-          <p className="text-muted text-sm">{profile.wilaya}</p>
-          <Badge tone={BADGE_TONES[profile.badge] ?? 'gray'} className="mt-1">
-            {t(`profile.badge_${profile.badge}`)}
-          </Badge>
-        </div>
+    <main className="max-w-5xl mx-auto pb-40 lg:px-4 lg:py-6">
+      <div className="px-4 pt-3 lg:px-0 lg:pt-0">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-1 min-h-11 text-sm text-muted hover:text-text"
+        >
+          <ArrowLeft size={16} className="rtl:rotate-180" aria-hidden="true" /> {t('common.back')}
+        </button>
       </div>
 
-      <div className="flex flex-wrap gap-2 mb-6">
-        {(profile.categories ?? []).map(cat => (
-          <span key={cat} className="text-sm bg-blue-50 text-primary px-3 py-1 rounded-full">
-            {t(`categories.${cat}`)}
-          </span>
-        ))}
-        {profile.years_experience && (
-          <span className="text-sm text-muted px-3 py-1">
-            {t('profile.years_exp', { count: profile.years_experience })}
-          </span>
-        )}
-      </div>
-
-      {profile.bio && <p className="text-gray-700 mb-8 leading-relaxed">{profile.bio}</p>}
-
-      <section className="mb-8">
-        <h2 className="text-lg font-semibold text-text mb-3">Portfolio</h2>
-        {portfolioPhotos.length === 0 ? (
-          <p className="text-muted text-sm">{t('profile.no_portfolio')}</p>
-        ) : (
-          <>
-            <p className="text-xs text-muted mb-3">{t('portfolio.disclaimer')}</p>
-            <div className="grid grid-cols-2 gap-3">
-              {portfolioPhotos.map(photo => (
-                <div key={photo.id} className="rounded-card overflow-hidden border border-gray-200">
-                  <img src={photo.photo_url} alt={photo.caption ?? ''} className="w-full h-32 object-cover" />
-                  {photo.caption && <p className="text-xs text-gray-600 px-2 py-1 truncate">{photo.caption}</p>}
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-      </section>
-
-      <section className="mb-24">
-        <h2 className="text-lg font-semibold text-text mb-3">Avis</h2>
-        <p className="text-muted text-sm">{t('profile.no_reviews')}</p>
-      </section>
-
-      {(isClient || isGuest) && (
-        <div className="fixed bottom-16 sm:bottom-0 left-0 right-0 bg-surface border-t border-gray-200 px-4 py-3">
-          {isClient && (
-            <Button data-testid="contact-btn" onClick={() => setContactOpen(true)}>
-              {t('profile.contact_btn')}
-            </Button>
-          )}
-          {isGuest && (
-            <Button data-testid="contact-btn-guest" onClick={() => navigate(`/login?redirect=/prestataire/${id}`)}>
-              {t('profile.contact_btn')}
-            </Button>
-          )}
+      <div className="lg:grid lg:grid-cols-[1fr_320px] lg:gap-8 lg:items-start">
+        <div className="space-y-8">
+          <ProfileHero profile={profile} />
+          <div className="px-4 lg:px-0 space-y-8">
+            <PortfolioGrid photos={portfolioPhotos} />
+            <ReviewsSection prestataireId={id} />
+          </div>
         </div>
-      )}
+        <ContactBar
+          role={role}
+          onContact={() => setContactOpen(true)}
+          onGuestContact={() => navigate(`/login?redirect=/prestataire/${id}`)}
+        />
+      </div>
 
       <ContactSheet open={contactOpen} onClose={handleContactClose} prestaireId={id} prestaireName={profile.display_name} />
     </main>

@@ -24,7 +24,7 @@ vi.mock('../supabaseClient', () => ({
   supabase: {
     from: vi.fn((table) => {
       if (table === 'prestataire_profiles') return {
-        select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ single: mockSingle }) }),
+        select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle: mockSingle }) }),
         upsert: mockUpsert,
       }
       if (table === 'portfolio_photos') return {
@@ -52,7 +52,7 @@ vi.mock('../context/AuthContext', () => ({
 
 function Wrapper({ children }) {
   return (
-    <MemoryRouter>
+    <MemoryRouter initialEntries={["/mon-profil-presta?tab=profile"]}>
       <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
     </MemoryRouter>
   )

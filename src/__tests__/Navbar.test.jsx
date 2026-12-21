@@ -22,9 +22,10 @@ vi.mock('../context/AuthContext', () => ({
   useAuth: () => mockAuth,
 }))
 
+let route = '/'
 function Wrapper({ children }) {
   return (
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[route]}>
       <I18nextProvider i18n={i18n}>{children}</I18nextProvider>
     </MemoryRouter>
   )
@@ -33,6 +34,7 @@ function Wrapper({ children }) {
 beforeEach(() => {
   i18n.changeLanguage('fr')
   mockNavigate.mockClear()
+  route = '/'
   mockUnread = { count: 0 }
   mockAuth = { user: { id: 'u1' }, profile: { role: 'client' }, signOut: vi.fn().mockResolvedValue() }
 })
@@ -72,13 +74,43 @@ test('desktop: client sees the badge inside the messages link only', () => {
   expect(within(link).getByText(/messages non lus : 3/i)).toHaveClass('sr-only')
 })
 
-test('desktop: prestataire sees the badge inside the dashboard link only', () => {
+test('desktop: prestataire sees the badge inside the messages link only', () => {
   mockUnread = { count: 3 }
   mockAuth = { user: { id: 'u1' }, profile: { role: 'prestataire' }, signOut: vi.fn() }
   render(<Navbar />, { wrapper: Wrapper })
   const nav = within(desktopNav())
   expect(nav.getAllByText(/messages non lus/i)).toHaveLength(1)
-  expect(within(nav.getByRole('link', { name: /tableau de bord/i })).getByText(/messages non lus : 3/i)).toHaveClass('sr-only')
+  expect(within(nav.getByRole('link', { name: /messages/i })).getByText(/messages non lus : 3/i)).toHaveClass('sr-only')
+  expect(nav.queryByRole('link', { name: /tableau de bord/i })).toBeNull()
+})
+
+test('desktop: logged user order is Rechercher, Messages, Mon profil, then logout', () => {
+  mockAuth = { user: { id: 'u1' }, profile: { role: 'prestataire' }, signOut: vi.fn() }
+  render(<Navbar />, { wrapper: Wrapper })
+  const nav = desktopNav()
+  const hrefs = within(nav).getAllByRole('link').map(l => l.getAttribute('href')).filter(h => h !== '/')
+  expect(hrefs).toEqual(['/search', '/messages', '/mon-profil-presta'])
+  const logout = within(nav).getByRole('button', { name: /déconnexion/i })
+  const last = within(nav).getByRole('link', { name: /mon profil/i })
+  expect(last.compareDocumentPosition(logout) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+test('desktop: active link is underlined and highlighted', () => {
+  route = '/messages/abc'
+  render(<Navbar />, { wrapper: Wrapper })
+  const link = within(desktopNav()).getByRole('link', { name: /messages/i })
+  expect(link).toHaveClass('text-primary', 'font-semibold', 'border-b-2', 'border-primary')
+  expect(within(desktopNav()).getByRole('link', { name: /mon profil/i })).not.toHaveClass('border-primary')
+})
+
+test('desktop: loading profile shows no role links and no Connexion', () => {
+  mockAuth = { user: { id: 'u1' }, profile: null, signOut: vi.fn() }
+  render(<Navbar />, { wrapper: Wrapper })
+  const nav = within(desktopNav())
+  expect(nav.queryByRole('link', { name: /messages/i })).toBeNull()
+  expect(nav.queryByRole('link', { name: /mon profil/i })).toBeNull()
+  expect(nav.queryByRole('link', { name: /connexion/i })).toBeNull()
+  expect(nav.getByRole('link', { name: /rechercher/i })).toBeInTheDocument()
 })
 
 test('desktop: no badge when logged out or count is 0', () => {
@@ -114,4 +146,11 @@ test('guest sees the Connexion pill in the mobile header', () => {
 test('logged-in mobile header has no Connexion link', () => {
   render(<Navbar />, { wrapper: Wrapper })
   expect(within(screen.getByTestId('mobile-header')).queryByRole('link', { name: /connexion/i })).toBeNull()
+})
+
+test('while the session is being restored, neither header shows Connexion', () => {
+  mockAuth = { user: null, profile: null, loading: true, signOut: vi.fn() }
+  render(<Navbar />, { wrapper: Wrapper })
+  expect(screen.queryByRole('link', { name: /connexion/i })).toBeNull()
+  expect(screen.queryByRole('link', { name: /s'inscrire/i })).toBeNull()
 })
