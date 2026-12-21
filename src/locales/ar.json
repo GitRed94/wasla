@@ -40,9 +40,6 @@
     "password_rules_unmet": "كلمة المرور لا تستوفي جميع القواعد."
   },
   "home": {
-    "greeting": "مرحباً 👋",
-    "hero_title": "اعثر على مزود الخدمة المناسب بالقرب منك",
-    "hero_subtitle": "سبّاكون، كهربائيون، دهّانون والمزيد — موثّقون ومتاحون.",
     "search_placeholder": "ابحث عن خدمة...",
     "popular_title": "مقدّمو الخدمات الأكثر شعبية",
     "see_all": "عرض الكل",
@@ -123,7 +120,7 @@
     "no_reviews": "لا توجد تقييمات بعد.",
     "badge_unverified": "غير موثّق",
     "badge_verified": "موثّق ✓",
-    "badge_trusted": "موثوق ⭐",
+    "badge_trusted": "موثوق",
     "years_exp": "{{count}} سنة خبرة",
     "loading": "جارٍ التحميل...",
     "not_found": "الملف غير موجود."

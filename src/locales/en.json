@@ -40,9 +40,6 @@
     "password_rules_unmet": "The password does not meet all the rules."
   },
   "home": {
-    "greeting": "Hello 👋",
-    "hero_title": "Find the right professional near you",
-    "hero_subtitle": "Plumbers, electricians, painters and more — verified and available.",
     "search_placeholder": "Search for a service...",
     "popular_title": "Popular providers",
     "see_all": "See all",
@@ -123,7 +120,7 @@
     "no_reviews": "No reviews yet.",
     "badge_unverified": "Unverified",
     "badge_verified": "Verified ✓",
-    "badge_trusted": "Trusted ⭐",
+    "badge_trusted": "Trusted",
     "years_exp": "{{count}} year(s) experience",
     "loading": "Loading...",
     "not_found": "Profile not found."

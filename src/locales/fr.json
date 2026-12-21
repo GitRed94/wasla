@@ -40,9 +40,6 @@
     "password_rules_unmet": "Le mot de passe ne respecte pas toutes les règles."
   },
   "home": {
-    "greeting": "Bonjour 👋",
-    "hero_title": "Trouvez le bon prestataire près de chez vous",
-    "hero_subtitle": "Plombiers, électriciens, peintres et plus — vérifiés et disponibles.",
     "search_placeholder": "Rechercher un service...",
     "popular_title": "Prestataires populaires",
     "see_all": "Voir tout",
@@ -123,7 +120,7 @@
     "no_reviews": "Aucun avis pour le moment.",
     "badge_unverified": "Non vérifié",
     "badge_verified": "Vérifié ✓",
-    "badge_trusted": "Fiable ⭐",
+    "badge_trusted": "Fiable",
     "years_exp": "{{count}} an(s) d'expérience",
     "loading": "Chargement...",
     "not_found": "Profil introuvable."
