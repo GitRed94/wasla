@@ -29,7 +29,7 @@ export default function Navbar() {
   return (
     <>
       <nav className="hidden sm:block bg-header border-b border-line">
-       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-3">
         <Link to="/" className="shrink-0"><Logo /></Link>
 
         <div className="flex items-center gap-4 shrink-0">
@@ -77,11 +77,11 @@ export default function Navbar() {
             </>
           )}
         </div>
-       </div>
+      </div>
       </nav>
 
       <div data-testid="mobile-header" className="sm:hidden bg-header border-b border-line">
-       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link to="/"><Logo /></Link>
         <div className="flex items-center gap-2">
           {user && (
@@ -101,7 +101,7 @@ export default function Navbar() {
             </Link>
           )}
         </div>
-       </div>
+      </div>
       </div>
 
       <BottomNav />
