@@ -52,6 +52,7 @@ test('queries by views desc with limit 6 on visible profiles', async () => {
   setup()
   await waitFor(() => expect(mockLimit).toHaveBeenCalledWith(6))
   expect(supabase.from).toHaveBeenCalledWith('prestataire_profiles')
+  expect(mockSelect).toHaveBeenCalledWith('id, badge, wilaya, categories, views')
   expect(mockEq).toHaveBeenCalledWith('is_visible', true)
   expect(mockOrder).toHaveBeenCalledWith('views', { ascending: false })
 })

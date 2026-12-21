@@ -17,7 +17,7 @@ export default function PopularProviders() {
     let active = true
     supabase
       .from('prestataire_profiles')
-      .select('id, display_name, badge, wilaya, categories, views')
+      .select('id, badge, wilaya, categories, views')
       .eq('is_visible', true)
       .order('views', { ascending: false })
       .limit(6)
