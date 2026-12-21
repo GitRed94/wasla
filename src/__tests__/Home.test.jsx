@@ -1,5 +1,5 @@
-import { render, screen, fireEvent } from '@testing-library/react'
-import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { render, screen, fireEvent, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { I18nextProvider } from 'react-i18next'
 import { vi } from 'vitest'
 import i18n from '../i18n'
@@ -9,6 +9,14 @@ const mockNavigate = vi.fn()
 vi.mock('react-router-dom', async (importOriginal) => {
   const actual = await importOriginal()
   return { ...actual, useNavigate: () => mockNavigate }
+})
+
+vi.mock('../supabaseClient', () => {
+  const mockLimit = vi.fn(() => Promise.resolve({ data: [], error: null }))
+  const mockOrder = vi.fn(() => ({ limit: mockLimit }))
+  const mockEq = vi.fn(() => ({ order: mockOrder }))
+  const mockSelect = vi.fn(() => ({ eq: mockEq }))
+  return { supabase: { from: vi.fn(() => ({ select: mockSelect })) } }
 })
 
 function Wrapper({ children }) {
@@ -24,26 +32,93 @@ beforeEach(() => {
   mockNavigate.mockClear()
 })
 
-test('renders hero title and subtitle', () => {
-  render(<Home />, { wrapper: Wrapper })
-  expect(screen.getByText(/Trouvez le bon prestataire/i)).toBeInTheDocument()
+const setup = () => render(<Home />, { wrapper: Wrapper })
+
+test('shows the new heading and no emoji greeting', () => {
+  setup()
+  expect(screen.getByRole('heading', { level: 1, name: /De quoi avez-vous besoin/i })).toBeInTheDocument()
+  expect(screen.queryByText(/Bonjour/)).not.toBeInTheDocument()
+  expect(document.body.textContent).not.toMatch(/\p{Extended_Pictographic}/u)
 })
 
-test('renders all 19 category cards grouped by cluster', () => {
-  render(<Home />, { wrapper: Wrapper })
-  expect(screen.getByText('Plombier')).toBeInTheDocument()
-  expect(screen.getByText('Électricien')).toBeInTheDocument()
-  expect(screen.getAllByTestId(/^category-card-/)).toHaveLength(19)
+test('renders 7 main tiles plus the Autres tile', () => {
+  setup()
+  expect(screen.getAllByTestId(/^category-card-(?!other)/)).toHaveLength(7)
+  expect(screen.getByTestId('category-card-other')).toBeInTheDocument()
 })
 
-test('clicking a category card navigates to /search with category param', () => {
-  render(<Home />, { wrapper: Wrapper })
+test('clicking a tile navigates to /search with the category', () => {
+  setup()
   fireEvent.click(screen.getByTestId('category-card-plombier'))
   expect(mockNavigate).toHaveBeenCalledWith('/search?category=plombier')
 })
 
-test('submitting search form navigates to /search with params', () => {
-  render(<Home />, { wrapper: Wrapper })
+test('Autres tile shows the computed count', () => {
+  setup()
+  expect(within(screen.getByTestId('category-card-other')).getByText('12 autres métiers')).toBeInTheDocument()
+})
+
+test('Autres opens the dialog with 19 rows under 8 cluster headings', () => {
+  setup()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  fireEvent.click(screen.getByTestId('category-card-other'))
+  const dialog = screen.getByRole('dialog')
+  expect(dialog).toHaveAttribute('aria-modal', 'true')
+  expect(within(dialog).getByText('Toutes les catégories')).toBeInTheDocument()
+  expect(within(dialog).getAllByTestId(/^category-option-/)).toHaveLength(19)
+  expect(within(dialog).getAllByTestId(/^cluster-heading-/)).toHaveLength(8)
+})
+
+test('choosing a row navigates and closes the dialog', () => {
+  setup()
+  fireEvent.click(screen.getByTestId('category-card-other'))
+  fireEvent.click(screen.getByTestId('category-option-vitrier'))
+  expect(mockNavigate).toHaveBeenCalledWith('/search?category=vitrier')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('Escape closes the dialog and focus returns to the tile; scroll lock restored', () => {
+  setup()
+  const tile = screen.getByTestId('category-card-other')
+  tile.focus()
+  fireEvent.click(tile)
+  expect(document.body.style.overflow).toBe('hidden')
+  expect(screen.getByRole('dialog')).toContainElement(document.activeElement)
+  fireEvent.keyDown(document, { key: 'Escape' })
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(tile).toHaveFocus()
+  expect(document.body.style.overflow).not.toBe('hidden')
+})
+
+test('backdrop click closes the dialog', () => {
+  setup()
+  fireEvent.click(screen.getByTestId('category-card-other'))
+  fireEvent.click(screen.getByTestId('dialog-backdrop'))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('typing a trade and submitting goes to its category', () => {
+  setup()
+  fireEvent.change(screen.getByPlaceholderText('Rechercher un service...'), { target: { value: 'electricien' } })
   fireEvent.submit(screen.getByRole('form'))
-  expect(mockNavigate).toHaveBeenCalledWith('/search?')
+  expect(mockNavigate).toHaveBeenCalledWith('/search?category=electricien')
+})
+
+test('unmatched text goes to plain /search', () => {
+  setup()
+  fireEvent.change(screen.getByPlaceholderText('Rechercher un service...'), { target: { value: 'zzz' } })
+  fireEvent.submit(screen.getByRole('form'))
+  expect(mockNavigate).toHaveBeenCalledWith('/search')
+})
+
+test('choosing a wilaya adds it to the path', () => {
+  setup()
+  fireEvent.change(screen.getByLabelText('Wilaya'), { target: { value: 'Alger' } })
+  fireEvent.submit(screen.getByRole('form'))
+  expect(mockNavigate).toHaveBeenCalledWith('/search?wilaya=Alger')
+})
+
+test('ambiance image is present', () => {
+  setup()
+  expect(screen.getAllByTestId('ambiance-image').length).toBeGreaterThan(0)
 })

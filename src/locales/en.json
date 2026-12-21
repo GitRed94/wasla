@@ -43,11 +43,18 @@
     "greeting": "Hello 👋",
     "hero_title": "Find the right professional near you",
     "hero_subtitle": "Plumbers, electricians, painters and more — verified and available.",
-    "search_placeholder": "What service are you looking for?",
+    "search_placeholder": "Search for a service...",
     "popular_title": "Popular providers",
     "see_all": "See all",
     "verified": "Verified",
-    "generic_trade": "Provider"
+    "generic_trade": "Provider",
+    "heading": "What do you need?",
+    "explore": "Explore categories",
+    "other": "More",
+    "other_count": "{{count}} more trades",
+    "all_categories_title": "All categories",
+    "close": "Close",
+    "ambiance_caption": "Repair and maintenance"
   },
   "categories": {
     "plombier": "Plumber",

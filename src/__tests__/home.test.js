@@ -53,3 +53,7 @@ test('buildSearchPath', () => {
   expect(buildSearchPath({ query: 'zzz', wilaya: 'Oran', labelOf: frLabel })).toBe('/search?wilaya=Oran')
   expect(buildSearchPath({ query: 'zzz', labelOf: frLabel })).toBe('/search')
 })
+
+test('buildSearchPath ignores a whitespace-only wilaya', () => {
+  expect(buildSearchPath({ query: '', wilaya: '   ', labelOf: frLabel })).toBe('/search')
+})

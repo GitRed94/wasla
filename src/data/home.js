@@ -34,7 +34,8 @@ export function buildSearchPath({ query, wilaya, labelOf }) {
   const params = new URLSearchParams()
   const category = matchCategory(query, labelOf)
   if (category) params.set('category', category)
-  if (wilaya) params.set('wilaya', wilaya)
+  const w = typeof wilaya === 'string' ? wilaya.trim() : wilaya
+  if (w) params.set('wilaya', w)
   const qs = params.toString()
   return qs ? `/search?${qs}` : '/search'
 }

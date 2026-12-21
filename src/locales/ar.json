@@ -43,11 +43,18 @@
     "greeting": "مرحباً 👋",
     "hero_title": "اعثر على مزود الخدمة المناسب بالقرب منك",
     "hero_subtitle": "سبّاكون، كهربائيون، دهّانون والمزيد — موثّقون ومتاحون.",
-    "search_placeholder": "ما الخدمة التي تبحث عنها؟",
+    "search_placeholder": "ابحث عن خدمة...",
     "popular_title": "مقدّمو الخدمات الأكثر شعبية",
     "see_all": "عرض الكل",
     "verified": "موثّق",
-    "generic_trade": "مقدّم خدمة"
+    "generic_trade": "مقدّم خدمة",
+    "heading": "ما الذي تحتاجه؟",
+    "explore": "استكشف الفئات",
+    "other": "أخرى",
+    "other_count": "{{count}} مهنة أخرى",
+    "all_categories_title": "كل الفئات",
+    "close": "إغلاق",
+    "ambiance_caption": "إصلاح وصيانة"
   },
   "categories": {
     "plombier": "سبّاك",

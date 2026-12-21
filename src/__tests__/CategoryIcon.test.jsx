@@ -27,3 +27,10 @@ test('falls back to the lucide svg without a 3D icon', () => {
   expect(container.querySelector('img')).toBeNull()
   expect(container.querySelector('svg')).not.toBeNull()
 })
+
+test('tile accepts custom sizes and width/height', () => {
+  const { container } = render(<CategoryIcon categoryKey="plombier" size="tile" sizes="(min-width: 768px) 128px, 108px" width={108} height={108} />)
+  const img = container.querySelector('img')
+  expect(img).toHaveAttribute('sizes', '(min-width: 768px) 128px, 108px')
+  expect(img).toHaveAttribute('width', '108')
+})

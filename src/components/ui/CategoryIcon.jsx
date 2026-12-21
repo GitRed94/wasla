@@ -3,7 +3,7 @@ import { iconPaths } from '../../data/categoryIcons'
 
 const SIZES = { mini: 48, tile: 96 }
 
-export default function CategoryIcon({ categoryKey, size = 'mini', className = '' }) {
+export default function CategoryIcon({ categoryKey, size = 'mini', className = '', sizes, width, height }) {
   const paths = iconPaths(categoryKey)
   const px = SIZES[size] ?? SIZES.mini
 
@@ -15,10 +15,10 @@ export default function CategoryIcon({ categoryKey, size = 'mini', className = '
       <img
         src={paths.src192}
         srcSet={srcSet}
-        sizes={size === 'tile' ? `${px}px` : undefined}
+        sizes={size === 'tile' ? (sizes ?? `${px}px`) : undefined}
         alt=""
-        width={px}
-        height={px}
+        width={width ?? px}
+        height={height ?? px}
         decoding="async"
         className={className}
       />
