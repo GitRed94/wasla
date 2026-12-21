@@ -42,7 +42,7 @@ test('applies a custom className', () => {
   expect(container.firstChild).not.toHaveClass('absolute')
 })
 
-test('uses the accent token, not a palette red', () => {
+test('uses the accent-dark token, not a palette red', () => {
   const { container } = render(<UnreadBadge count={2} />, { wrapper: Wrapper })
-  expect(container.firstChild).toHaveClass('bg-accent')
+  expect(container.firstChild).toHaveClass('bg-accent-dark')
 })

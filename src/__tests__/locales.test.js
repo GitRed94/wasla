@@ -41,10 +41,9 @@ describe('locale files', () => {
     expect(keys(locales[name])).toEqual(keys(fr))
   })
 
-  it.each(['messages', 'dashboard', 'profile', 'profile_setup'])('%s.* is non-empty in every language', (ns) => {
-    for (const loc of Object.values(locales)) {
-      for (const [, v] of flatten(loc[ns])) expect(String(v).trim()).not.toBe('')
-    }
+  it.each(Object.keys(locales))('%s has no empty value in any key', (name) => {
+    const empty = flatten(locales[name]).filter(([, v]) => String(v).trim() === '').map(([k]) => k)
+    expect(empty).toEqual([])
   })
 
   it.each(Object.keys(locales))('%s has no emoji or pictograph in any value', (name) => {
