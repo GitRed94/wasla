@@ -136,7 +136,11 @@
     "badge_trusted": "Trusted",
     "years_exp": "{{count}} year(s) experience",
     "loading": "Loading...",
-    "not_found": "Profile not found."
+    "not_found": "Profile not found.",
+    "portfolio_title": "Portfolio",
+    "reviews_title": "Reviews",
+    "reviews_summary": "{{avg}} out of 5 · {{count}} reviews",
+    "review_author": "Client"
   },
   "contact": {
     "placeholder": "Describe your need in a few words...",

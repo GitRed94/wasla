@@ -33,6 +33,15 @@ vi.mock('../supabaseClient', () => ({
           }),
         }),
       }
+      if (table === 'reviews') return {
+        select: vi.fn().mockReturnValue({
+          eq: vi.fn().mockReturnValue({
+            order: vi.fn().mockReturnValue({
+              limit: vi.fn().mockResolvedValue({ data: [], error: null }),
+            }),
+          }),
+        }),
+      }
       // prestataire_profiles
       return {
         select: vi.fn().mockReturnValue({
@@ -122,4 +131,33 @@ test('shows portfolio photo with caption', async () => {
   await waitFor(() => {
     expect(screen.getByAltText(/travail cuisine/i)).toBeInTheDocument()
   })
+})
+
+test('verified pill and trade chip render', async () => {
+  render(<PrestaireProfile />, { wrapper: Wrapper })
+  expect(await screen.findByTestId('verified-pill')).toBeInTheDocument()
+  expect(screen.getByText('Électricien')).toBeInTheDocument()
+})
+
+test('views rpc called exactly once', async () => {
+  const { supabase } = await import('../supabaseClient')
+  supabase.rpc.mockClear()
+  render(<PrestaireProfile />, { wrapper: Wrapper })
+  await screen.findByText('Karim Benali')
+  expect(supabase.rpc).toHaveBeenCalledTimes(1)
+  expect(supabase.rpc).toHaveBeenCalledWith('increment_profile_views', { presta_id: 'abc-1' })
+})
+
+test('guest contact button navigates to login with redirect', async () => {
+  const { default: userEvent } = await import('@testing-library/user-event')
+  render(<PrestaireProfile />, { wrapper: Wrapper })
+  await userEvent.click(await screen.findByTestId('contact-btn-guest'))
+  expect(await screen.findByText('Login Page')).toBeInTheDocument()
+})
+
+test('section titles come from translation keys and reviews empty state shows', async () => {
+  render(<PrestaireProfile />, { wrapper: Wrapper })
+  expect(await screen.findByRole('heading', { name: i18n.t('profile.portfolio_title') })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: i18n.t('profile.reviews_title') })).toBeInTheDocument()
+  expect(await screen.findByText(i18n.t('profile.no_reviews'))).toBeInTheDocument()
 })

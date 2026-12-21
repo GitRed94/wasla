@@ -136,7 +136,11 @@
     "badge_trusted": "موثوق",
     "years_exp": "{{count}} سنة خبرة",
     "loading": "جارٍ التحميل...",
-    "not_found": "الملف غير موجود."
+    "not_found": "الملف غير موجود.",
+    "portfolio_title": "الأعمال",
+    "reviews_title": "التقييمات",
+    "reviews_summary": "{{avg}} من 5 · {{count}} تقييم",
+    "review_author": "عميل"
   },
   "contact": {
     "placeholder": "صف حاجتك في بضع كلمات...",

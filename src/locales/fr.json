@@ -136,7 +136,11 @@
     "badge_trusted": "Fiable",
     "years_exp": "{{count}} an(s) d'expérience",
     "loading": "Chargement...",
-    "not_found": "Profil introuvable."
+    "not_found": "Profil introuvable.",
+    "portfolio_title": "Réalisations",
+    "reviews_title": "Avis",
+    "reviews_summary": "{{avg}} sur 5 · {{count}} avis",
+    "review_author": "Client"
   },
   "contact": {
     "placeholder": "Décrivez votre besoin en quelques mots...",
