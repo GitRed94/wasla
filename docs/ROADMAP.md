@@ -105,3 +105,15 @@ GPS geolocation, commune-level search, Arabic RTL polish, SEO (possible Next.js 
 
 ## Phase 4 — Mobile
 Capacitor wraps the React app → Android APK → Google Play Store.
+
+### Redesign Step B — profile page, Messages, dashboard tab, role bugs ✅ DONE on `feat/step-b-profile-messages` (2026-12-21, not merged)
+Public prestataire profile (hero, chips, portfolio, reviews empty state, fixed contact bar on mobile / sticky card on desktop), Messages for both roles with a shared conversation list, conversation screen without the double scrollbar and with a link to the profile, 4-item role-safe bottom nav (Messages active on `/messages/<id>`), dashboard moved into a tab of Mon profil (`/dashboard` redirects by role), tabs scrollable at 320 px, localized dates, wrong-menu flash, role guard on `/mon-profil-presta`. 445 tests, build OK. Verification: `docs/testing/2026-12-21-step-b-browser-verification-report.md`.
+Remaining / next:
+- **Next: Search redesign.** REMIND the user: wilaya city photos and real images (placeholder scenes today).
+- Defect to fix: a client opening `/mon-profil-presta` triggers a 406 on `prestataire_profiles` (`src/pages/MonProfil.jsx:89`, `.single()` runs before the redirect); use `maybeSingle()` or guard before fetching.
+- Legacy colour offenders still to migrate to the new tokens: MonProfil, Badge, ContactSheet, FieldError, PasswordChangeForm, PrestaCard, SelectField, Login, Register, MonProfilClient, Search.
+- Arabic native-speaker review.
+- Hard-coded 133/69 px conversation height offsets (`src/pages/Conversation.jsx`): replace with a layout that does not depend on header/nav heights (also relevant to the Firefox mobile cut-off).
+- Migration 018 (client first names for prestataire messages) awaits the owner's explicit go; until then the prestataire sees the generic "Client" label (and a harmless 404 on `rpc/conversation_client_names`).
+- Migration 017 is recorded but NOT applied.
+- Not verified in browser: unread badge (no unread data), empty Messages/portfolio states (test data has none).
