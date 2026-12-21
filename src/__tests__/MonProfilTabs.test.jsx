@@ -4,6 +4,7 @@ import { I18nextProvider } from 'react-i18next'
 import { vi } from 'vitest'
 import i18n from '../i18n'
 import MonProfil from '../pages/MonProfil'
+import { supabase } from '../supabaseClient'
 
 const state = vi.hoisted(() => ({ auth: {} }))
 
@@ -16,7 +17,7 @@ vi.mock('../supabaseClient', () => ({
     from: vi.fn(() => ({
       select: () => ({
         eq: () => ({
-          single: () => Promise.resolve({ data: null, error: null }),
+          maybeSingle: () => Promise.resolve({ data: null, error: null }),
           order: () => Promise.resolve({ data: [], error: null }),
         }),
       }),
@@ -44,7 +45,7 @@ function setup(url, auth = {}) {
   )
 }
 
-beforeEach(() => i18n.changeLanguage('fr'))
+beforeEach(() => { i18n.changeLanguage('fr'); supabase.from.mockClear() })
 
 test('?tab=account opens Mon compte', async () => {
   setup('/mon-profil-presta?tab=account')
@@ -99,4 +100,11 @@ test('a client opening the page is redirected to /mon-profil-client', async () =
     </MemoryRouter>
   )
   expect(await screen.findByText('CLIENT-PAGE')).toBeInTheDocument()
+  expect(supabase.from).not.toHaveBeenCalledWith('prestataire_profiles')
+})
+
+test('a prestataire without a profile row gets the new-profile form without error', async () => {
+  setup('/mon-profil-presta?tab=profile', { prestaProfileComplete: false })
+  expect(await screen.findByLabelText(/nom affiché/i)).toBeInTheDocument()
+  expect(supabase.from).toHaveBeenCalledWith('prestataire_profiles')
 })

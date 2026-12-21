@@ -98,7 +98,7 @@ export default function Conversation() {
   if (loading) return <div className="p-8 text-center text-muted">{t('messages.loading')}</div>
 
   const name = isClient
-    ? (conv.prestataire_profiles?.display_name ?? '—')
+    ? (conv.prestataire_profiles?.display_name || t('messages.unknown_provider'))
     : (clientName || t('dashboard.client_label'))
   const initial = Array.from(name.trim())[0]?.toUpperCase() ?? ''
 

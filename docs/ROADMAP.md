@@ -110,10 +110,16 @@ Capacitor wraps the React app → Android APK → Google Play Store.
 Public prestataire profile (hero, chips, portfolio, reviews empty state, fixed contact bar on mobile / sticky card on desktop), Messages for both roles with a shared conversation list, conversation screen without the double scrollbar and with a link to the profile, 4-item role-safe bottom nav (Messages active on `/messages/<id>`), dashboard moved into a tab of Mon profil (`/dashboard` redirects by role), tabs scrollable at 320 px, localized dates, wrong-menu flash, role guard on `/mon-profil-presta`. 445 tests, build OK. Verification: `docs/testing/2026-12-21-step-b-browser-verification-report.md`.
 Remaining / next:
 - **Next: Search redesign.** REMIND the user: wilaya city photos and real images (placeholder scenes today).
-- Defect to fix: a client opening `/mon-profil-presta` triggers a 406 on `prestataire_profiles` (`src/pages/MonProfil.jsx:89`, `.single()` runs before the redirect); use `maybeSingle()` or guard before fetching.
 - Legacy colour offenders still to migrate to the new tokens: MonProfil, Badge, ContactSheet, FieldError, PasswordChangeForm, PrestaCard, SelectField, Login, Register, MonProfilClient, Search.
 - Arabic native-speaker review.
 - Hard-coded 133/69 px conversation height offsets (`src/pages/Conversation.jsx`): replace with a layout that does not depend on header/nav heights (also relevant to the Firefox mobile cut-off).
 - Migration 018 (client first names for prestataire messages) awaits the owner's explicit go; until then the prestataire sees the generic "Client" label (and a harmless 404 on `rpc/conversation_client_names`).
 - Migration 017 is recorded but NOT applied.
 - Not verified in browser: unread badge (no unread data), empty Messages/portfolio states (test data has none).
+- `AuthContext.fetchProfile` uses `.single()` on `prestataire_profiles` (406 for a brand-new prestataire, pre-existing).
+- `prestaProfileComplete` is not refreshed after the first save (PrestaRedirect may bounce until reload).
+- Nav skeleton stays forever if the profiles fetch fails (no mobile logout in that state).
+- The `messages ( ... )` embed in `useConversations` loads every message just for the preview; switch to a last-message view/RPC when volume grows.
+- The "You:" preview prefix was dropped from conversation rows.
+- Deferred test gaps: Conversation with zero messages / very long word / echo dedupe / midnight-flaky separator test, Messages branches, migration 018 where-clause regex, nav a11y and role-null cases.
+- Duplicate `h2` when EmptyState is used inline next to another section heading.

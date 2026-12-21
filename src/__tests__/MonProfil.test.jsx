@@ -24,7 +24,7 @@ vi.mock('../supabaseClient', () => ({
   supabase: {
     from: vi.fn((table) => {
       if (table === 'prestataire_profiles') return {
-        select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ single: mockSingle }) }),
+        select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ maybeSingle: mockSingle }) }),
         upsert: mockUpsert,
       }
       if (table === 'portfolio_photos') return {

@@ -164,7 +164,6 @@
     "empty": "No requests received yet.",
     "client_label": "Client",
     "views_label": "Profile views",
-    "views": "{{count}} view(s)",
     "unread_label": "Unread messages",
     "completeness_label": "Profile completed",
     "complete_title": "Complete your profile",

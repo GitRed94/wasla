@@ -164,7 +164,6 @@
     "empty": "لا توجد طلبات واردة بعد.",
     "client_label": "عميل",
     "views_label": "مشاهدات الملف",
-    "views": "{{count}} مشاهدة",
     "unread_label": "رسائل غير مقروءة",
     "completeness_label": "اكتمال الملف",
     "complete_title": "أكمل ملفك الشخصي",

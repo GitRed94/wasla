@@ -84,9 +84,10 @@ export default function MonProfil() {
   const showWarning = allSelected.length > 1 && hasIncompatiblePair(allSelected)
 
   useEffect(() => {
+    if (authProfile && authProfile.role !== 'prestataire') return
     async function fetchData() {
       const [profileResult, photosResult] = await Promise.all([
-        supabase.from('prestataire_profiles').select('*').eq('id', user.id).single(),
+        supabase.from('prestataire_profiles').select('*').eq('id', user.id).maybeSingle(),
         supabase.from('portfolio_photos').select('*').eq('prestataire_id', user.id).order('created_at'),
       ])
 
@@ -112,7 +113,7 @@ export default function MonProfil() {
       setFetching(false)
     }
     fetchData()
-  }, [user.id])
+  }, [user.id, authProfile?.role])
 
   function toggleSecondary(key) {
     setSecondaryCategories(prev => {

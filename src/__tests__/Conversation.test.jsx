@@ -28,7 +28,7 @@ vi.mock('../supabaseClient', () => ({
           select: vi.fn().mockReturnValue({
             eq: vi.fn().mockReturnValue({
               single: vi.fn().mockResolvedValue({
-                data: { id: 'conv-1', client_id: 'u-1', prestataire_id: 'p-1', prestataire_profiles: { display_name: 'Karim Benali' } },
+                data: { id: 'conv-1', client_id: 'u-1', prestataire_id: 'p-1', prestataire_profiles: convState.profiles },
                 error: null,
               }),
             }),
@@ -80,6 +80,7 @@ vi.mock('react-router-dom', async (importOriginal) => {
 })
 
 const authState = { id: 'u-1' }
+const convState = { profiles: { display_name: 'Karim Benali' } }
 
 function Wrapper({ children }) {
   return (
@@ -100,6 +101,7 @@ beforeEach(() => {
   mockUpdate.mockClear(); mockEq.mockClear(); mockNeq.mockClear(); mockIs.mockClear(); mockRefresh.mockClear()
   realtime.handler = null
   authState.id = 'u-1'
+  convState.profiles = { display_name: 'Karim Benali' }
 })
 
 test('renders messages from both parties', async () => {
@@ -210,4 +212,13 @@ test('realtime INSERT appends the message', async () => {
   await waitFor(() => expect(realtime.handler).toBeTruthy())
   realtime.handler({ new: { id: 'm-9', content: 'Nouveau', sender_id: 'p-1', created_at: '2026-06-24T10:05:00Z' } })
   expect(await screen.findByText('Nouveau')).toBeInTheDocument()
+})
+
+test('a client sees the generic provider label and its initial when the provider name is missing', async () => {
+  convState.profiles = null
+  render(<Conversation />, { wrapper: Wrapper })
+  await waitFor(() => screen.getByText('Bonjour Karim'))
+  expect(screen.getByText('Prestataire')).toBeInTheDocument()
+  expect(screen.queryByText('—')).toBeNull()
+  expect(screen.getByText('P')).toBeInTheDocument()
 })

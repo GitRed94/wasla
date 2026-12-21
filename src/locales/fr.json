@@ -164,7 +164,6 @@
     "empty": "Aucune demande reçue pour le moment.",
     "client_label": "Client",
     "views_label": "Vues du profil",
-    "views": "{{count}} vue(s)",
     "unread_label": "Messages non lus",
     "completeness_label": "Profil complété",
     "complete_title": "Complétez votre profil",
