@@ -92,3 +92,26 @@ test('desktop: no badge when logged out or count is 0', () => {
   render(<Navbar />, { wrapper: Wrapper })
   expect(within(desktopNav()).queryByText(/messages non lus/i)).toBeNull()
 })
+
+test('headers use the tinted header background and show the logo linking home', () => {
+  mockAuth = { user: null, profile: null, signOut: vi.fn() }
+  const { container } = render(<Navbar />, { wrapper: Wrapper })
+  const header = screen.getByTestId('mobile-header')
+  expect(header).toHaveClass('bg-header')
+  expect(container.querySelector('nav.bg-header')).not.toBeNull()
+  expect(within(header).getByRole('link', { name: /wasla/i })).toHaveAttribute('href', '/')
+})
+
+test('guest sees the Connexion pill in the mobile header', () => {
+  mockAuth = { user: null, profile: null, signOut: vi.fn() }
+  render(<Navbar />, { wrapper: Wrapper })
+  const header = screen.getByTestId('mobile-header')
+  const login = within(header).getByRole('link', { name: /connexion/i })
+  expect(login).toHaveAttribute('href', '/login')
+  expect(login).toHaveClass('border-primary', 'rounded-full')
+})
+
+test('logged-in mobile header has no Connexion link', () => {
+  render(<Navbar />, { wrapper: Wrapper })
+  expect(within(screen.getByTestId('mobile-header')).queryByRole('link', { name: /connexion/i })).toBeNull()
+})

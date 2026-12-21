@@ -78,3 +78,15 @@ test('count 0 shows no badge', () => {
   render(<BottomNav />, { wrapper: Wrapper })
   expect(screen.queryByText(/messages non lus/i)).toBeNull()
 })
+
+test('active item has a solid primary pill behind the icon and a primary label', () => {
+  mockAuth = { user: null, profile: null }
+  render(<BottomNav />, { wrapper: Wrapper })
+  const home = screen.getByRole('link', { name: /accueil/i })
+  expect(home).toHaveClass('text-primary', 'font-bold')
+  const pill = home.querySelector('span.bg-primary')
+  expect(pill).toHaveClass('text-white', 'rounded-full')
+  const search = screen.getByRole('link', { name: /rechercher/i })
+  expect(search).toHaveClass('text-muted')
+  expect(search.querySelector('span.bg-primary')).toBeNull()
+})

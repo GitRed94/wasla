@@ -78,7 +78,7 @@ export default function LanguageSwitcher({ className = '' }) {
                 role="menuitemradio"
                 aria-checked={checked}
                 onClick={() => select(code)}
-                className="flex min-h-11 w-full items-center justify-between gap-3 px-4 text-start text-sm text-ink hover:bg-header focus-visible:bg-header focus-visible:outline-none"
+                className="flex min-h-11 w-full items-center justify-between gap-3 px-4 text-start text-sm text-text hover:bg-header focus-visible:bg-header focus-visible:outline-none"
               >
                 <span>{label}</span>
                 {checked && <Check size={18} className="text-primary" aria-hidden="true" />}
