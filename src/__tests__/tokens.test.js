@@ -42,6 +42,14 @@ describe('design tokens', () => {
     expect(contrast(token('--color-muted'), '#FFFFFF')).toBeGreaterThanOrEqual(4.5)
   })
 
+  it('muted and ok text keep AA contrast on white, header and surface-muted', () => {
+    for (const name of ['--color-muted', '--color-ok']) {
+      for (const bg of ['#FFFFFF', token('--color-header'), token('--color-surface-muted')]) {
+        expect(contrast(token(name), bg), `${name} on ${bg}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
   it('defines the remaining tokens', () => {
     for (const name of ['--color-header', '--color-accent', '--color-primary-dark', '--color-line', '--font-display']) {
       expect(token(name), name).toBeTruthy()

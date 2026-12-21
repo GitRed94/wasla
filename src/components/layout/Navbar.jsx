@@ -28,7 +28,8 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="hidden sm:flex bg-header border-b border-line px-4 py-3 items-center justify-between gap-2">
+      <nav className="hidden sm:block bg-header border-b border-line">
+       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-3">
         <Link to="/" className="shrink-0"><Logo /></Link>
 
         <div className="flex items-center gap-4 shrink-0">
@@ -76,9 +77,11 @@ export default function Navbar() {
             </>
           )}
         </div>
+       </div>
       </nav>
 
-      <div data-testid="mobile-header" className="sm:hidden flex items-center justify-between px-4 py-3 bg-header border-b border-line">
+      <div data-testid="mobile-header" className="sm:hidden bg-header border-b border-line">
+       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
         <Link to="/"><Logo /></Link>
         <div className="flex items-center gap-2">
           {user && (
@@ -93,11 +96,12 @@ export default function Navbar() {
           )}
           <LanguageSwitcher />
           {!user && (
-            <Link to="/login" className="inline-flex min-h-[44px] items-center rounded-full border-2 border-primary px-4 text-sm font-semibold text-primary">
+            <Link to="/login" className="inline-flex min-h-[44px] items-center rounded-full border-2 border-primary px-4 max-[359px]:px-3 whitespace-nowrap text-sm font-semibold text-primary">
               {t('nav.login')}
             </Link>
           )}
         </div>
+       </div>
       </div>
 
       <BottomNav />

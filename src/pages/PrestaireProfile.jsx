@@ -36,15 +36,15 @@ export default function PrestaireProfile() {
     fetchProfile()
   }, [id])
 
-  if (loading) return <div className="p-8 text-center text-gray-400">{t('profile.loading')}</div>
-  if (!profile) return <div className="p-8 text-center text-gray-500">{t('profile.not_found')}</div>
+  if (loading) return <div className="p-8 text-center text-muted">{t('profile.loading')}</div>
+  if (!profile) return <div className="p-8 text-center text-muted">{t('profile.not_found')}</div>
 
   const isClient = user && authProfile?.role === 'client'
   const isGuest = !user
 
   return (
     <main className="max-w-2xl mx-auto px-4 py-8">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-800 mb-4">
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-muted hover:text-gray-800 mb-4">
         <ArrowLeft size={16} /> Retour
       </button>
 
@@ -56,7 +56,7 @@ export default function PrestaireProfile() {
         </div>
         <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-bold text-text truncate">{profile.display_name}</h1>
-          <p className="text-gray-500 text-sm">{profile.wilaya}</p>
+          <p className="text-muted text-sm">{profile.wilaya}</p>
           <Badge tone={BADGE_TONES[profile.badge] ?? 'gray'} className="mt-1">
             {t(`profile.badge_${profile.badge}`)}
           </Badge>
@@ -70,7 +70,7 @@ export default function PrestaireProfile() {
           </span>
         ))}
         {profile.years_experience && (
-          <span className="text-sm text-gray-500 px-3 py-1">
+          <span className="text-sm text-muted px-3 py-1">
             {t('profile.years_exp', { count: profile.years_experience })}
           </span>
         )}
@@ -81,10 +81,10 @@ export default function PrestaireProfile() {
       <section className="mb-8">
         <h2 className="text-lg font-semibold text-text mb-3">Portfolio</h2>
         {portfolioPhotos.length === 0 ? (
-          <p className="text-gray-400 text-sm">{t('profile.no_portfolio')}</p>
+          <p className="text-muted text-sm">{t('profile.no_portfolio')}</p>
         ) : (
           <>
-            <p className="text-xs text-gray-400 mb-3">{t('portfolio.disclaimer')}</p>
+            <p className="text-xs text-muted mb-3">{t('portfolio.disclaimer')}</p>
             <div className="grid grid-cols-2 gap-3">
               {portfolioPhotos.map(photo => (
                 <div key={photo.id} className="rounded-card overflow-hidden border border-gray-200">
@@ -99,7 +99,7 @@ export default function PrestaireProfile() {
 
       <section className="mb-24">
         <h2 className="text-lg font-semibold text-text mb-3">Avis</h2>
-        <p className="text-gray-400 text-sm">{t('profile.no_reviews')}</p>
+        <p className="text-muted text-sm">{t('profile.no_reviews')}</p>
       </section>
 
       {(isClient || isGuest) && (

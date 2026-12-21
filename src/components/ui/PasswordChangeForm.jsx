@@ -74,7 +74,7 @@ export default function PasswordChangeForm({ userEmail }) {
   }
 
   const successMessage = success && (
-    <p className="text-secondary text-sm font-medium">{t('account.password_updated')}</p>
+    <p className="text-ok text-sm font-medium">{t('account.password_updated')}</p>
   )
 
   if (!open) {
@@ -117,7 +117,7 @@ export default function PasswordChangeForm({ userEmail }) {
         {newPassword && (
           <ul className="mt-2 space-y-1">
             {PASSWORD_RULES.map(r => (
-              <li key={r.key} className={`text-xs flex items-center gap-1 ${r.test(newPassword) ? 'text-secondary' : 'text-gray-400'}`}>
+              <li key={r.key} className={`text-xs flex items-center gap-1 ${r.test(newPassword) ? 'text-ok' : 'text-muted'}`}>
                 <span>{r.test(newPassword) ? '✓' : '○'}</span> {t(r.key)}
               </li>
             ))}

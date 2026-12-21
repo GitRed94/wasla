@@ -19,14 +19,14 @@ export default function PrestaCard({ id, display_name, badge, wilaya, categories
     <button onClick={() => navigate(`/prestataire/${id}`)} className="w-full text-left active:scale-95 transition-transform">
       <Card className="p-4 border border-gray-200 hover:border-primary hover:shadow-sm">
         <div className="flex items-center gap-3 mb-3">
-          <div className="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center text-gray-400 text-xl overflow-hidden shrink-0">
+          <div className="w-12 h-12 rounded-full bg-surface-muted flex items-center justify-center text-muted text-xl overflow-hidden shrink-0">
             {avatar_url
               ? <img src={avatar_url} alt={display_name} className="w-full h-full object-cover" />
               : '👤'}
           </div>
           <div className="min-w-0">
             <p className="font-semibold text-text truncate">{display_name}</p>
-            <p className="text-sm text-gray-500">{wilaya}</p>
+            <p className="text-sm text-muted">{wilaya}</p>
           </div>
         </div>
 
